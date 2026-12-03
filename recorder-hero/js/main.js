@@ -24,7 +24,7 @@ document.addEventListener('click',async e=>{
  else if(b.id==='nextBtn'){$('#gBird').classList.remove('dance');const l=LV[listKind];openLevel(l[l.indexOf(G.L)+1])}
  else if(b.classList.contains('pz')){if(b.classList.contains('lock')||b.dataset.pet)return;S.wear=S.wear===b.dataset.id?'':b.dataset.id;save();refresh()}
  else if(b.id==='setBtn'){$('#settings').classList.add('on');diag()}
- else if(b.id==='micTest'){await ensureMic();micPeak=0;diag();setTimeout(diag,2500)}
+ else if(b.id==='micTest'){await ensureMic();testPeak=0;clearInterval(testIv);let n=0;testIv=setInterval(()=>{testPeak=Math.max(testPeak,rawPeak());diag();if(++n>40)clearInterval(testIv)},100)}
  else if(b.id==='setClose'){$('#settings').classList.remove('on');$('#resetBtn').dataset.arm=''}
  else if(b.dataset.lang){S.lang=b.dataset.lang;save();refresh()}
  else if(b.dataset.g){S.german=b.dataset.g==='1';save();refresh()}
@@ -35,8 +35,9 @@ document.addEventListener('click',async e=>{
 addEventListener('resize',()=>{fx.width=innerWidth*dpr;fx.height=innerHeight*dpr;if(cur==='game')sizeHW()});
 document.addEventListener('visibilitychange',()=>{if(AC&&!document.hidden)AC.resume().catch(()=>{})});
 
-function diag(){const v=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||[])[1]||'';
- $('#diag').textContent=`mic ${micOK?'ok':'off'}${micErr?' ('+micErr+')':''} · audio ${AC?AC.state+' '+AC.sampleRate:'-'} · peak ${micPeak.toFixed(4)} · iOS ${v.replace(/_/g,'.')}`}
+let testPeak=0,testIv;
+function diag(){const k=micStream&&micStream.getAudioTracks()[0];const v=(navigator.userAgent.match(/OS (\d+[_\d]*)/)||[])[1]||'';
+ $('#diag').textContent=`mic ${micOK?'ok':'off'}${micErr?' ('+micErr+')':''} · audio ${AC?AC.state+' '+AC.sampleRate:'-'} · ${micMode} · track ${k?k.readyState+(k.muted?' MUTED':'')+' '+k.label:'-'} · peak ${testPeak.toFixed(5)} · OS ${v.replace(/_/g,'.')}`}
 /* ---------- start ---------- */
 fx.width=innerWidth*dpr;fx.height=innerHeight*dpr;
 $('#homeSay').dataset.i=Math.floor(rnd()*3);

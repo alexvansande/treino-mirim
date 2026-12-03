@@ -3,14 +3,28 @@
 /* ---------- audio: microphone + pitch ---------- */
 let AC,analyser,buf,bbuf,micOK=false,listening=true,sim=null,nsdf=new Float32Array(256),micLevel=0,micPeak=0,micErr='';
 async function ensureAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')await AC.resume()}catch(e){}}
+const RAW={echoCancellation:false,noiseSuppression:false,autoGainControl:false};
+let micMode='';
+async function openMic(raw){
+ const st=await navigator.mediaDevices.getUserMedia({audio:raw?RAW:true});
+ if(micSrc)try{micSrc.disconnect()}catch(e){}
+ if(micStream)micStream.getTracks().forEach(k=>k.stop());
+ micStream=st;micSrc=AC.createMediaStreamSource(st);micSrc.connect(analyser);micMode=raw?'raw':'default'}
+function rawPeak(){            // loudest sample right now, straight from the microphone
+ if(!analyser)return 0;
+ if(analyser.getFloatTimeDomainData)analyser.getFloatTimeDomainData(buf);else{analyser.getByteTimeDomainData(bbuf);for(let i=0;i<2048;i++)buf[i]=(bbuf[i]-128)/128}
+ let p=0;for(let i=0;i<2048;i++){const v=Math.abs(buf[i]);if(v>p)p=v}return p}
 async function ensureMic(){
  await ensureAudio(); if(micOK||!AC) return micOK;
- try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  analyser=AC.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=0;micStream=st;micSrc=AC.createMediaStreamSource(st);micSrc.connect(analyser);
+ try{
+  analyser=AC.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=0;buf=new Float32Array(2048);bbuf=new Uint8Array(2048);
   // Safari only pulls audio through nodes that reach the speakers, so route the analyser to a silent gain.
   const mute=AC.createGain();mute.gain.value=0;analyser.connect(mute);mute.connect(AC.destination);
-  buf=new Float32Array(2048);bbuf=new Uint8Array(2048);micOK=true;
-  if(AC.state!=='running')await AC.resume()}   // the permission prompt can leave the context interrupted on iPad
+  await openMic(true);micOK=true;
+  if(AC.state!=='running')await AC.resume();   // the permission prompt can leave the context interrupted on iPad
+  // Some iPads hand back pure silence when voice processing is switched off: if so, reopen with the default settings.
+  let seen=0,n=0;const iv=setInterval(async()=>{seen=Math.max(seen,rawPeak());if(++n<8)return;clearInterval(iv);
+   if(seen<1e-5&&micMode==='raw'){try{await openMic(false)}catch(e){micErr=String(e&&e.name||e)}}},150)}
  catch(e){micOK=false;micErr=String(e&&e.name||e);toast(t('noMic'))}
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
  return micOK}
@@ -26,8 +40,7 @@ function detect(x,sr){               // normalized autocorrelation over the last
 function readPitch(now){
  if(sim){if(now<sim.until)return {m:sim.m,c:0,rms:.2};sim=null}
  if(!micOK||!listening){micLevel=0;return null}
- if(analyser.getFloatTimeDomainData)analyser.getFloatTimeDomainData(buf);else{analyser.getByteTimeDomainData(bbuf);for(let i=0;i<2048;i++)buf[i]=(bbuf[i]-128)/128}
- return detect(buf,AC.sampleRate)}
+ rawPeak();return detect(buf,AC.sampleRate)}
 let micStream,micSrc;
 const wake=()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})};
 document.addEventListener('pointerdown',wake,true);document.addEventListener('touchend',wake,true);
