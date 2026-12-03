@@ -33,13 +33,15 @@ function detect(x,sr){               // normalized autocorrelation over the last
  const rms=Math.sqrt(e/Nw);micLevel=rms;if(rms>micPeak)micPeak=rms;if(rms<.0003)return null;   // iPad mics are much quieter than iPhone ones
  const lo=Math.floor(sr/2100),hi=Math.min(255,Math.ceil(sr/480));let mx=0;
  for(let k=lo;k<=hi;k++){let a=0,q=0;for(let i=0,n=Nw-k;i<n;i++){const u=x[o+i],v=x[o+i+k];a+=u*v;q+=u*u+v*v}nsdf[k]=q?2*a/q:0;if(nsdf[k]>mx)mx=nsdf[k]}
- if(mx<.72)return null;let p=-1;
+ if(mx<.45)return null;   /* .45 to .72 is a faint guess: drawn as feedback, never scored */ let p=-1;
  for(let k=lo+1;k<hi;k++)if(nsdf[k]>nsdf[k-1]&&nsdf[k]>=nsdf[k+1]&&nsdf[k]>=.9*mx){p=k;break}
  if(p<0)return null;const a=nsdf[p-1],b=nsdf[p],c=nsdf[p+1],sh=(a-c)/(2*(a-2*b+c)||1),f=sr/(p+sh),mf=69+12*Math.log2(f/440),m=Math.round(mf);
  if(mf<70.6||m>98)return null;      // below the recorder's lowest note it is a voice, not the flute
- return {m,c:(mf-m)*100,rms}}
+ return {m,c:(mf-m)*100,rms,q:mx,weak:mx<.72}}
+// 0 = barely there, 1 = clear and strong (tone clarity first, loudness second)
+const strength=r=>Math.max(0,Math.min(1,.65*(r.q-.45)/.5+.35*(Math.log10(r.rms)+3.5)/2.5));
 function readPitch(now){
- if(sim){if(now<sim.until)return {m:sim.m,c:0,rms:.2};sim=null}
+ if(sim){if(now<sim.until)return {m:sim.m,c:0,rms:.2,q:1};sim=null}
  if(!micOK||!listening){micLevel=0;return null}
  rawPeak();return detect(buf,AC.sampleRate)}
 let micStream,micSrc;

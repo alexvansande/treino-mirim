@@ -21,7 +21,7 @@ function hit(n,now,r){
  const g=hwGeom(),b=hw.getBoundingClientRect();burst(b.left+g.hx,b.top+g.y(stepI(n.m)),col(n.m));hop($('#gBird'));setTarget();
  if(!G.demo){const c=$('#gCombo');c.style.visibility=G.combo>=3?'visible':'hidden';c.textContent=t('combo')(G.combo);if(G.combo%5===0)say('#gSay',pick(t('praise')))}
  if(!G.rhythm&&G.idx>=G.seq.length)setTimeout(finish,450)}
-function gameTick(now,r,st,ms){
+function gameTick(now,r,st,ms,raw){
  if(G.running){
   if(G.rhythm){const tt=now-G.t0;let n=G.seq[G.idx];
    if(n){const late=Math.max(.45*G.beat,n.d*G.beat*.7);
@@ -40,8 +40,8 @@ function gameTick(now,r,st,ms){
       say('#gSay',st===n.m+12?t('soft'):t('wrong')(nm(st),nm(n.m)))}
      if(st===null)G.latch=null}}}
  }
- drawHW(now,r)}
-function drawHW(now,r){
+ drawHW(now,raw)}
+function drawHW(now,raw){
  const g=hwGeom(),c=hc;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,g.W,g.H);
  c.strokeStyle='#2a235670';c.lineWidth=2;for(const s of[2,4,6,8,10]){c.beginPath();c.moveTo(14,g.y(s));c.lineTo(g.W-14,g.y(s));c.stroke()}
  c.fillStyle='#2a2356';c.textAlign='center';c.textBaseline='alphabetic';c.font=`${g.sh*7.4}px "Apple Symbols","Noto Music","Segoe UI Symbol",serif`;c.fillText('\u{1D11E}',46,g.y(2)+g.sh*.2);
@@ -61,7 +61,11 @@ function drawHW(now,r){
   if(S.names){c.fillStyle='#2a2356';c.font=`800 ${R*.74}px "Baloo 2",system-ui`;c.fillText(nm(n.m),x,y+R*.06)}}
  c.globalAlpha=1;const n=G.seq[G.idx];
  if(n){c.strokeStyle='#7a5cff';c.lineWidth=5;c.setLineDash([9,7]);c.lineDashOffset=-now*30;c.beginPath();c.arc(g.hx,g.y(stepI(n.m)),g.R+9,0,7);c.stroke();c.setLineDash([])}
- if(r&&G.running&&!G.demo){const y=g.y(stepOf(r.m+r.c/100));c.fillStyle=col(r.m);c.strokeStyle='#fff';c.lineWidth=3;starPath(c,g.hx-g.R-26,y,13,now*3);c.fill();c.stroke()}
+ // Live feedback ring: height = the pitch being heard; a faint sound is a big pale ring, a clear strong note a small sharp one.
+ const fb=G.fb||(G.fb={y:0,s:0,a:0,m:72});
+ if(raw&&!G.demo){const s=strength(raw),y=Math.max(12,Math.min(g.H-12,g.y(stepOf(raw.m+raw.c/100))));fb.y=fb.a<.05?y:fb.y+(y-fb.y)*.4;fb.s=fb.a<.05?s:fb.s+(s-fb.s)*.3;fb.a=1;fb.m=raw.m}else fb.a*=.86;
+ if(fb.a>.03){const rad=g.R*(2.4-1.8*fb.s),al=fb.a*(.2+.8*fb.s),lw=2+5*fb.s;c.beginPath();c.arc(g.hx,fb.y,rad,0,7);
+  c.globalAlpha=al*.9;c.strokeStyle='#fff';c.lineWidth=lw+4;c.stroke();c.globalAlpha=al;c.strokeStyle=col(fb.m);c.lineWidth=lw;c.stroke();c.globalAlpha=1}
  if(G.running&&G.rhythm&&tt<0){c.fillStyle='#7a5cff';c.font='800 96px "Baloo 2",system-ui';c.fillText(Math.ceil(-tt/G.beat),g.W*.6,g.H*.45)}}
 function finish(){
  if(!G.running)return;G.running=false;if(G.demo){listening=true;$('#ready').classList.add('on');G.seq.forEach(n=>n.st=0);G.idx=0;G.scroll=0;setTarget();return}

@@ -2,11 +2,11 @@
 'use strict';
 /* ---------- main loop ---------- */
 function loop(ms){requestAnimationFrame(loop);const now=ms/1000;
- if(cur==='game'||cur==='free'){const r=readPitch(ms);
+ if(cur==='game'||cur==='free'){const raw=readPitch(ms),r=raw&&!raw.weak?raw:null;   // raw includes faint guesses, r only confident notes
   // Be kind to out-of-tune playing: anything within 3/4 of a semitone of the wanted note counts as that note.
   if(r&&cur==='game'){const n=G.seq[G.idx];if(n){const d=r.m+r.c/100-n.m;if(Math.abs(d)<=TOL){r.m=n.m;r.c=d*100}}}
   track(r,ms);const st=cand,dur=cand!==null?(ms-candT)/1000:0;
-  if(cur==='game')gameTick(now,r,st,dur);else freeTick(now,r,st,dur);
+  if(cur==='game')gameTick(now,r,st,dur,raw);else freeTick(now,r,st,dur,raw);
   const w=Math.min(100,Math.sqrt(micLevel)*420)+'%';$$('#'+cur+' .mic i').forEach(e=>e.style.width=w);
   const asleep=micOK&&AC.state!=='running';if(asleep!==loop.asleep){loop.asleep=asleep;$$('.mic').forEach(e=>e.classList.toggle('asleep',asleep));if(asleep)toast(t('tapWake'))}}
  drawFx()}

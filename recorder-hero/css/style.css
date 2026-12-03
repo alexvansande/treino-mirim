@@ -130,3 +130,6 @@ svg{display:block}
 .mic{width:70px;height:16px;border-radius:9px;background:#fff;box-shadow:0 3px 0 #cfc8ee;overflow:hidden;padding:3px}
 .mic i{display:block;height:100%;width:0;border-radius:6px;background:var(--mint)}
 .mic.asleep{outline:3px solid var(--pink)}
+.disc{position:relative}
+#fRing{position:absolute;inset:0;border-radius:50%;border:3px solid var(--grape);opacity:0;pointer-events:none}
+.freeBox{overflow:hidden}

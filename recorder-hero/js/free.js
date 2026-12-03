@@ -1,8 +1,9 @@
 // Recorder Hero: Free play: tuner and note collection.
 'use strict';
 /* ---------- free play ---------- */
-let fShown=-1,fC=0,fHold=0,fPuff=0;
-function freeTick(now,r,st,ms){
+let fS=0,fShown=-1,fC=0,fHold=0,fPuff=0;
+function freeTick(now,r,st,ms,raw){
+ const ring=$('#fRing');if(raw){const s=strength(raw);fS+=(s-fS)*.3;ring.style.opacity=.2+.8*fS;ring.style.transform=`scale(${1.9-.85*fS})`;ring.style.borderColor=col(raw.m);ring.style.borderWidth=2+5*fS+'px'}else{fS*=.8;ring.style.opacity=0}
  const live=st!==null&&ms>=.09;
  if(live){fC+=((r?r.c:0)-fC)*.25;$('#needle').style.transform=`rotate(${Math.max(-50,Math.min(50,fC))*1.5}deg)`;
   const z=Math.abs(fC)<25?'inTune':fC<0?'flat':'sharp';
