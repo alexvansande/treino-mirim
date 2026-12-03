@@ -4,7 +4,7 @@
 const TX={pt:{
  ofIngrid:'da Ingrid',free:'Tocar livre',freeSub:'Toque qualquer nota e veja se está afinada',scales:'Escalas',scalesSub:'Suba, desça e pule de nota em nota',
  songs:'Músicas',songsSub:'Ode à Alegria',myPrizes:'Meus prêmios',rhythm:'Tocar no ritmo',slow:'Devagar',fast:'Rápido',
- hintOrder:'Espante os passarinhos na ordem, sem pressa. Dormindo no fio = nota na linha. Acordado = nota no espaço.',hintRhythm:'Espante cada passarinho quando ele chegar no círculo. Dormindo no fio = nota na linha. Acordado = nota no espaço.',
+ hintOrder:'Espante os passarinhos na ordem, sem pressa. Dormindo agarrado no fio = nota na linha. Acordado, em pé no fio = nota no espaço.',hintRhythm:'Espante cada passarinho quando ele chegar no círculo. Dormindo agarrado no fio = nota na linha. Acordado, em pé no fio = nota no espaço.',
  play:'Tocar!',listen:'Ouvir primeiro',again:'De novo',nextLv:'Próxima',menu:'Início',settings:'Ajustes',language:'Idioma',recType:'Tipo de flauta',
  baroque:'Barroca',german:'Germânica',recHelp:'Só muda o Fá. Olhe atrás da flauta: B = barroca, G = germânica.',tapKeys:'Mostrar botões de notas na tela',showNames:'Escrever o nome da nota nos passarinhos',tapWake:'Toque na tela para ligar o microfone',micTest:'Testar microfone',
  reset:'Apagar progresso',reset2:'Toque de novo para apagar',done:'Pronto',prizeHint:'Ganhe estrelas tocando. Toque em um prêmio para o Piu usar!',
@@ -23,7 +23,7 @@ const TX={pt:{
 },en:{
  ofIngrid:"Ingrid's",free:'Free play',freeSub:"Play any note and see if it's in tune",scales:'Scales',scalesSub:'Go up, down and jump between notes',
  songs:'Songs',songsSub:'Ode to Joy',myPrizes:'My prizes',rhythm:'Play in rhythm',slow:'Slow',fast:'Fast',
- hintOrder:'Shoo the birds in order, no rush. Asleep on the wire = note on a line. Awake = note in a space.',hintRhythm:'Shoo each bird when it reaches the circle. Asleep on the wire = note on a line. Awake = note in a space.',
+ hintOrder:'Shoo the birds in order, no rush. Asleep hugging the wire = note on a line. Awake, standing on the wire = note in a space.',hintRhythm:'Shoo each bird when it reaches the circle. Asleep hugging the wire = note on a line. Awake, standing on the wire = note in a space.',
  play:'Play!',listen:'Listen first',again:'Again',nextLv:'Next',menu:'Home',settings:'Settings',language:'Language',recType:'Recorder type',
  baroque:'Baroque',german:'German',recHelp:'Only changes F. Look at the back of the recorder: B = baroque, G = German.',tapKeys:'Show note buttons on screen',showNames:'Write the note name on the birds',tapWake:'Tap the screen to turn on the microphone',micTest:'Test microphone',
  reset:'Erase progress',reset2:'Tap again to erase',done:'Done',prizeHint:'Earn stars by playing. Tap a prize for Piu to wear it!',
