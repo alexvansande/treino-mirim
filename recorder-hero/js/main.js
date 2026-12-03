@@ -4,7 +4,7 @@
 function loop(ms){requestAnimationFrame(loop);const now=ms/1000;
  if(cur==='game'||cur==='free'){const r=readPitch(ms);track(r,ms);const st=cand,dur=cand!==null?(ms-candT)/1000:0;
   if(cur==='game')gameTick(now,r,st,dur);else freeTick(now,r,st,dur);
-  const w=Math.min(100,Math.sqrt(micLevel)*260)+'%';$$('#'+cur+' .mic i').forEach(e=>e.style.width=w);
+  const w=Math.min(100,Math.sqrt(micLevel)*420)+'%';$$('#'+cur+' .mic i').forEach(e=>e.style.width=w);
   const asleep=micOK&&AC.state!=='running';if(asleep!==loop.asleep){loop.asleep=asleep;$$('.mic').forEach(e=>e.classList.toggle('asleep',asleep));if(asleep)toast(t('tapWake'))}}
  drawFx()}
 
