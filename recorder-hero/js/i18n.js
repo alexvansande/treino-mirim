@@ -1,0 +1,43 @@
+// Recorder Hero: All on-screen words, in Portuguese and English.
+'use strict';
+/* ---------- words ---------- */
+const TX={pt:{
+ ofIngrid:'da Ingrid',free:'Tocar livre',freeSub:'Toque qualquer nota e veja se está afinada',scales:'Escalas',scalesSub:'Suba, desça e pule de nota em nota',
+ songs:'Músicas',songsSub:'Ode à Alegria',myPrizes:'Meus prêmios',rhythm:'Tocar no ritmo',slow:'Devagar',fast:'Rápido',
+ hintOrder:'Sem pressa: basta tocar as notas na ordem certa.',hintRhythm:'Toque cada nota quando ela chegar no círculo.',
+ play:'Tocar!',listen:'Ouvir primeiro',again:'De novo',nextLv:'Próxima',menu:'Início',settings:'Ajustes',language:'Idioma',recType:'Tipo de flauta',
+ baroque:'Barroca',german:'Germânica',recHelp:'Só muda o Fá. Olhe atrás da flauta: B = barroca, G = germânica.',tapKeys:'Mostrar botões de notas na tela',showNames:'Escrever o nome dentro das notas',
+ reset:'Apagar progresso',reset2:'Toque de novo para apagar',done:'Pronto',prizeHint:'Ganhe estrelas tocando. Toque em um prêmio para o Piu usar!',
+ hello:['Oi, Ingrid! Vamos tocar flauta?','Que bom te ver! Qual vai ser hoje?','Estou pronto para cantar com você!'],
+ nextPrize:(n,k)=>`Próximo prêmio: ${n} (faltam ${k})`,allPrizes:'Você ganhou todos os prêmios!',days:n=>`${n} dias seguidos`,
+ thumb:'polegar',left:'mão esquerda',right:'mão direita',high:'agudo',low:'baixo',hi:'alto',
+ start:'Leia a nota na pauta e toque!',wrong:(a,b)=>`Quase! Isso foi ${a}. Procure o ${b}.`,soft:'Sopre mais suave!',
+ praise:['Isso!','Uau!','Lindo!','Arrasou!','Incrível!','Que som bonito!'],combo:n=>`${n} seguidas`,
+ res:['Vamos tentar de novo?','Boa! Você chegou até o fim!','Muito bem, Ingrid!','Perfeito! Você é uma Recorder Hero!'],
+ resOrder:w=>w?`Notas trocadas: ${w}`:'Nenhuma nota trocada!',resRhythm:(h,n)=>`Você acertou ${h} de ${n} notas no ritmo.`,
+ newPrize:n=>`Prêmio novo: ${n}!`,freeIdle:'Toque qualquer nota!',inTune:'Afinado!',flat:'Um pouco baixo. Sopre um pouquinho mais forte.',sharp:'Um pouco alto. Sopre mais suave.',
+ freeSay:'Eu canto junto! Tente encontrar todas as notas.',foundAll:'Você encontrou todas as notas! +3 estrelas',
+ noMic:'Não consegui ligar o microfone. Use os botões de notas.',soon:'Mais músicas em breve!',
+ pz:{bow:'Laço',flower:'Flor',hat:'Chapéu de festa',shades:'Óculos escuros',phones:'Fones',crown:'Coroa',egg1:'O ovo racha',egg2:'O ovo abre!',pet3:'Bichinho com asas'},
+ surprise:'Surpresa'
+},en:{
+ ofIngrid:"Ingrid's",free:'Free play',freeSub:"Play any note and see if it's in tune",scales:'Scales',scalesSub:'Go up, down and jump between notes',
+ songs:'Songs',songsSub:'Ode to Joy',myPrizes:'My prizes',rhythm:'Play in rhythm',slow:'Slow',fast:'Fast',
+ hintOrder:'No rush: just play the notes in the right order.',hintRhythm:'Play each note when it reaches the circle.',
+ play:'Play!',listen:'Listen first',again:'Again',nextLv:'Next',menu:'Home',settings:'Settings',language:'Language',recType:'Recorder type',
+ baroque:'Baroque',german:'German',recHelp:'Only changes F. Look at the back of the recorder: B = baroque, G = German.',tapKeys:'Show note buttons on screen',showNames:'Write the name inside the notes',
+ reset:'Erase progress',reset2:'Tap again to erase',done:'Done',prizeHint:'Earn stars by playing. Tap a prize for Piu to wear it!',
+ hello:['Hi Ingrid! Ready to play?','Good to see you! What shall we play?','I am ready to sing with you!'],
+ nextPrize:(n,k)=>`Next prize: ${n} (${k} to go)`,allPrizes:'You won every prize!',days:n=>`${n} days in a row`,
+ thumb:'thumb',left:'left hand',right:'right hand',high:'high',low:'flat',hi:'sharp',
+ start:'Read the note on the staff and play!',wrong:(a,b)=>`Almost! That was ${a}. Look for ${b}.`,soft:'Blow more gently!',
+ praise:['Yes!','Wow!','Lovely!','Nailed it!','Amazing!','Beautiful sound!'],combo:n=>`${n} in a row`,
+ res:['Shall we try again?','Nice! You made it to the end!','Well done, Ingrid!','Perfect! You are a Recorder Hero!'],
+ resOrder:w=>w?`Mixed-up notes: ${w}`:'No mixed-up notes!',resRhythm:(h,n)=>`You hit ${h} of ${n} notes in rhythm.`,
+ newPrize:n=>`New prize: ${n}!`,freeIdle:'Play any note!',inTune:'In tune!',flat:'A little flat. Blow a tiny bit harder.',sharp:'A little sharp. Blow more gently.',
+ freeSay:'I sing along! Try to find every note.',foundAll:'You found every note! +3 stars',
+ noMic:"I couldn't turn on the microphone. Use the note buttons.",soon:'More songs coming soon!',
+ pz:{bow:'Bow',flower:'Flower',hat:'Party hat',shades:'Sunglasses',phones:'Headphones',crown:'Crown',egg1:'The egg cracks',egg2:'The egg hatches!',pet3:'Pet with wings'},
+ surprise:'Surprise'
+}};
+const t=k=>TX[S.lang][k];

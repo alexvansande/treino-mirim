@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Recorder Hero</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recorder Hero">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#aee3ff">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="star" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .9-5.2 4.8 1.4 6.9L12 17.4l-6.2 3.4 1.4-6.9L2 9.1l7-.9z"/></symbol></svg>
+<canvas id="fx"></canvas>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <header class="top">
+    <div class="logo">Recorder <b>Hero</b><small data-t="ofIngrid"></small></div>
+    <div class="grow"></div>
+    <div class="chip" id="streak" hidden></div>
+    <button class="chip" data-go="prizes" aria-label="Prêmios"><svg class="star"><use href="#star"/></svg><span class="bank">0</span></button>
+    <button class="round" id="setBtn" aria-label="Ajustes">⚙</button>
+  </header>
+  <div class="hero">
+    <div class="pet me"></div>
+    <div class="bird me" id="homeBird"></div>
+    <div class="bubble" id="homeSay"></div>
+  </div>
+  <div class="modes">
+    <button class="mode" style="--c:#2ec4c6;--sh:#1f9a9c" data-mode="free">
+      <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#d5f6f6"/><path d="M14 44q8-22 16 0t16 0 16 0" fill="none" stroke="#2ec4c6" stroke-width="7" stroke-linecap="round"/><circle cx="58" cy="24" r="6" fill="#ff6b9a"/></svg>
+      <h2 data-t="free"></h2><p data-t="freeSub"></p></button>
+    <button class="mode" style="--c:#7a5cff;--sh:#4c36c9" data-mode="scales">
+      <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#e9e4ff"/><circle cx="18" cy="56" r="8" fill="#ff5d73"/><circle cx="33" cy="46" r="8" fill="#ff9f43"/><circle cx="48" cy="36" r="8" fill="#ffd23f"/><circle cx="62" cy="25" r="8" fill="#5fd38d"/></svg>
+      <h2 data-t="scales"></h2><p data-t="scalesSub"></p></button>
+    <button class="mode" style="--c:#ff6b9a;--sh:#d1396f" data-mode="songs">
+      <svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="36" fill="#ffe1ec"/><path d="M32 54V22l24-6v32" fill="none" stroke="#ff6b9a" stroke-width="6" stroke-linejoin="round"/><ellipse cx="25" cy="55" rx="9" ry="7" fill="#ff6b9a"/><ellipse cx="49" cy="49" rx="9" ry="7" fill="#ff6b9a"/></svg>
+      <h2 data-t="songs"></h2><p data-t="songsSub"></p></button>
+  </div>
+  <div class="next"><b id="nextTxt"></b><div class="bar"><i id="nextBar"></i></div><button class="btn alt" style="font-size:18px;padding:8px 18px" data-go="prizes" data-t="myPrizes"></button></div>
+</section>
+
+<!-- LEVEL LIST -->
+<section id="list" class="screen">
+  <header class="top"><button class="round" data-go="home" aria-label="Voltar">←</button><h1 id="listTitle" style="font-size:34px"></h1><div class="grow"></div>
+    <div class="chip"><svg class="star"><use href="#star"/></svg><span class="bank">0</span></div></header>
+  <div class="opts">
+    <button class="sw" id="rhythmSw" aria-pressed="false"><i></i><span data-t="rhythm"></span></button>
+    <div class="seg" id="speedSeg"><button data-fast="0" data-t="slow"></button><button data-fast="1" data-t="fast"></button></div>
+    <span id="rhythmHint" style="color:var(--ink2)"></span>
+  </div>
+  <div class="levels" id="levels"></div>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <header class="top"><button class="round" id="gameBack" aria-label="Voltar">←</button><h1 id="gTitle" style="font-size:26px"></h1><div class="grow"></div>
+    <div class="chip" id="gCombo" style="visibility:hidden"></div><div class="chip" id="gProg">0/0</div></header>
+  <div class="play">
+    <div class="recWrap"><div class="rec" style="flex:1;min-height:0;width:100%;display:flex"></div><div class="tname" id="gName"></div></div>
+    <div class="col">
+      <canvas id="hw"></canvas>
+      <div class="buddy"><div class="bird me" id="gBird"></div><div class="bubble" id="gSay"></div><div class="grow"></div><div class="pet me"></div></div>
+    </div>
+  </div>
+  <div class="taps" id="gTaps"></div>
+  <div class="overlay" id="ready"><div class="panel">
+    <h2 id="rTitle"></h2><p id="rHint"></p>
+    <div class="row"><button class="btn pink" id="goBtn" data-t="play"></button><button class="btn alt" id="demoBtn" data-t="listen"></button></div>
+  </div></div>
+  <div class="overlay" id="result"><div class="panel">
+    <div class="big3" id="res3"></div><h2 id="resTitle"></h2><p id="resTxt"></p><div class="prizeNew" id="resPrize" hidden></div>
+    <div class="row"><button class="btn pink" id="againBtn" data-t="again"></button><button class="btn" id="nextBtn" data-t="nextLv"></button><button class="btn alt" id="resHome" data-t="menu"></button></div>
+  </div></div>
+</section>
+
+<!-- FREE -->
+<section id="free" class="screen">
+  <header class="top"><button class="round" data-go="home" aria-label="Voltar">←</button><h1 style="font-size:30px" data-t="free"></h1><div class="grow"></div>
+    <div class="chip"><svg class="star"><use href="#star"/></svg><span class="bank">0</span></div></header>
+  <div class="play">
+    <div class="recWrap"><div class="rec" style="flex:1;min-height:0;width:100%;display:flex"></div></div>
+    <div class="freeBox">
+      <div class="disc" id="fDisc"><div><b id="fName">♪</b><small id="fSub"></small></div></div>
+      <svg class="gauge" viewBox="0 0 300 170">
+        <path d="M30 150A120 120 0 0 1 270 150" fill="none" stroke="#e9e4ff" stroke-width="22" stroke-linecap="round"/>
+        <path d="M119 34A120 120 0 0 1 181 34" fill="none" stroke="#5fd38d" stroke-width="22" stroke-linecap="round"/>
+        <g id="needle"><path d="M150 150L146 46h8z" fill="#2a2356"/></g><circle cx="150" cy="150" r="12" fill="#2a2356"/>
+        <text x="30" y="168" font-size="13" text-anchor="middle" fill="#6a6399" id="gLow"></text><text x="270" y="168" font-size="13" text-anchor="middle" fill="#6a6399" id="gHigh"></text>
+      </svg>
+      <div class="msg" id="fMsg"></div>
+      <div class="found" id="fFound"></div>
+      <div class="buddy" style="align-self:stretch;height:clamp(70px,13vh,110px)"><div class="bird me" id="fBird"></div><div class="bubble" id="fSay"></div><div class="grow"></div><div class="pet me"></div></div>
+    </div>
+  </div>
+  <div class="taps" id="fTaps"></div>
+</section>
+
+<!-- PRIZES -->
+<section id="prizes" class="screen">
+  <header class="top"><button class="round" data-go="home" aria-label="Voltar">←</button><h1 style="font-size:34px" data-t="myPrizes"></h1><div class="grow"></div>
+    <div class="chip"><svg class="star"><use href="#star"/></svg><span class="bank">0</span></div></header>
+  <div class="opts"><span data-t="prizeHint"></span></div>
+  <div class="grid" id="pzGrid"></div>
+</section>
+
+<!-- SETTINGS -->
+<div class="overlay" id="settings" style="z-index:30"><div class="panel">
+  <h2 data-t="settings"></h2>
+  <div class="set"><span data-t="language"></span><div class="seg" id="langSeg"><button data-lang="pt">Português</button><button data-lang="en">English</button></div></div>
+  <div class="set"><span data-t="recType"></span><div class="seg" id="recSeg"><button data-g="0" data-t="baroque"></button><button data-g="1" data-t="german"></button></div></div>
+  <p data-t="recHelp" style="font-size:15px"></p>
+  <div class="set"><button class="sw" id="nameSw" aria-pressed="true"><i></i><span data-t="showNames"></span></button></div>
+  <div class="set"><button class="sw" id="tapSw" aria-pressed="false"><i></i><span data-t="tapKeys"></span></button></div>
+  <div class="row"><button class="btn alt" id="resetBtn" style="font-size:16px" data-t="reset"></button><button class="btn" id="setClose" data-t="done"></button></div>
+</div></div>
+
+<script src="js/state.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/music.js"></script>
+<script src="js/art.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/game.js"></script>
+<script src="js/free.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
