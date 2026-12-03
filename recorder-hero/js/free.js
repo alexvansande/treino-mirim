@@ -3,7 +3,7 @@
 /* ---------- free play ---------- */
 let fShown=-1,fC=0,fHold=0,fPuff=0;
 function freeTick(now,r,st,ms){
- const live=st!==null&&ms>=.045;
+ const live=st!==null&&ms>=.09;
  if(live){fC+=((r?r.c:0)-fC)*.25;$('#needle').style.transform=`rotate(${Math.max(-50,Math.min(50,fC))*1.5}deg)`;
   const z=Math.abs(fC)<25?'inTune':fC<0?'flat':'sharp';
   if(st!==fShown||z!==$('#fMsg').dataset.z){fShown=st;fHold=now;$('#fName').textContent=nm(st);$('#fSub').textContent=st>=84?t('high'):'';

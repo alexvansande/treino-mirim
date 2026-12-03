@@ -17,7 +17,7 @@ function setTarget(){const n=G.seq[G.idx],e=$('#gName');setFing($('#game .rec'),
  e.textContent=n?nm(n.m):'';e.style.background=n?col(n.m):'transparent';$('#gProg').textContent=Math.min(G.idx,G.seq.length)+'/'+G.seq.length}
 function hwGeom(){const W=hw.clientWidth,H=hw.clientHeight,sh=H/15;return {W,H,sh,hx:Math.max(128,W*.22),y:s=>H*.8-s*sh,sp:Math.max(92,W*.17),R:Math.min(sh*1.45,34)}}
 function hit(n,now,r){
- n.st=1;G.hits++;G.combo++;G.idx++;G.lastHit={m:n.m,t:now,peak:r?r.rms:.1};G.armed=false;G.gap=false;G.latch=null;
+ n.st=1;G.hits++;G.combo++;G.idx++;G.lastHit={m:n.m,t:now,peak:r?r.rms:.1,dip:false,min:1};G.armed=false;G.gap=false;G.latch=null;
  const g=hwGeom(),b=hw.getBoundingClientRect();burst(b.left+g.hx,b.top+g.y(stepI(n.m)),col(n.m));hop($('#gBird'));setTarget();
  if(!G.demo){const c=$('#gCombo');c.style.visibility=G.combo>=3?'visible':'hidden';c.textContent=t('combo')(G.combo);if(G.combo%5===0)say('#gSay',pick(t('praise')))}
  if(!G.rhythm&&G.idx>=G.seq.length)setTimeout(finish,450)}
@@ -31,9 +31,11 @@ function gameTick(now,r,st,ms){
    else{const l=G.seq[G.seq.length-1];if(tt>l.t+l.d*G.beat+.5)finish()}
   }else{const n=G.seq[G.idx],lh=G.lastHit;
    if(n){if(st===null&&now-lastSound/1000>.05)G.gap=true;
-    if(!G.armed){if(!lh||G.gap||(st!==null&&st!==lh.m&&ms>=.045)||(r&&r.rms<lh.peak*.5)||(n.m===lh.m&&now-lh.t>1.4))G.armed=true;else if(r)lh.peak=Math.max(lh.peak,r.rms)}
-    if(G.armed){
-     if(st===n.m&&ms>=.045)hit(n,now,r);
+    // The same note twice needs a new breath: silence, or the sound dropping and coming back. A note that is just fading out must not count again.
+    if(lh&&r&&!G.gap&&st===lh.m){if(!lh.dip)lh.peak=Math.max(lh.peak,r.rms);if(r.rms<lh.peak*.35){lh.dip=true;lh.min=Math.min(lh.min,r.rms)}}
+    if(!G.armed&&(!lh||G.gap||(st!==null&&st!==lh.m&&ms>=.045)||(lh.dip&&r&&r.rms>Math.max(lh.min*2.5,lh.peak*.45))||(n.m===lh.m&&now-lh.t>2.2)))G.armed=true;
+    if(G.armed){const strong=!lh||n.m!==lh.m||!r||r.rms>=lh.peak*.3;
+     if(st===n.m&&ms>=.045&&strong)hit(n,now,r);
      else if(st!==null&&ms>=.3&&st!==G.latch&&(!lh||st!==lh.m||G.gap)){G.latch=st;G.wrong++;G.combo=0;$('#gCombo').style.visibility='hidden';
       say('#gSay',st===n.m+12?t('soft'):t('wrong')(nm(st),nm(n.m)))}
      if(st===null)G.latch=null}}}
