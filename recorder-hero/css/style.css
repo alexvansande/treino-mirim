@@ -127,3 +127,6 @@ svg{display:block}
 .seg{display:flex;background:#e9e4ff;border-radius:999px;padding:4px}.seg button{padding:8px 16px;border-radius:999px;font-size:17px}.seg button[aria-pressed=true]{background:#fff;box-shadow:0 2px 0 #cfc8ee}
 .set{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;flex-wrap:wrap;font-weight:800;text-align:left}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-weight:800;z-index:60;max-width:92vw;text-align:center}
+.mic{width:70px;height:16px;border-radius:9px;background:#fff;box-shadow:0 3px 0 #cfc8ee;overflow:hidden;padding:3px}
+.mic i{display:block;height:100%;width:0;border-radius:6px;background:var(--mint)}
+.mic.asleep{outline:3px solid var(--pink)}

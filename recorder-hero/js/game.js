@@ -49,7 +49,7 @@ function drawHW(now,r){
  for(let i=G.seq.length-1;i>=0;i--){const n=G.seq[i];if(n.st===1)continue;
   const x=G.running&&G.rhythm?g.hx+(n.t-tt)*pps:g.hx+(i-G.scroll)*g.sp;if(x<-60||x>g.W+60)continue;
   const s=stepI(n.m),y=g.y(s);c.globalAlpha=n.st===2?.25:1;
-  if(G.running&&G.rhythm&&n.d>1){c.fillStyle=col(n.m)+'66';c.beginPath();c.roundRect(x,y-g.R*.45,n.d*G.beat*pps-g.R,g.R*.9,g.R*.45);c.fill()}
+  if(G.running&&G.rhythm&&n.d>1){c.fillStyle=col(n.m)+'66';c.fillRect(x,y-g.R*.45,n.d*G.beat*pps-g.R,g.R*.9)}
   if(s===0){c.strokeStyle='#2a235660';c.beginPath();c.moveTo(x-g.R-10,y);c.lineTo(x+g.R+10,y);c.stroke()}
   const cur=i===G.idx,R=g.R*(cur?1+.07*Math.sin(now*6):1);
   const up=s<6,sx=x+(up?R*.92:-R*.92);c.strokeStyle='#2a2356';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(sx,y);c.lineTo(sx,y+(up?-1:1)*g.sh*4.6);

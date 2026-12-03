@@ -1,17 +1,22 @@
 // Recorder Hero: Microphone, pitch detection and the little synth.
 'use strict';
 /* ---------- audio: microphone + pitch ---------- */
-let AC,analyser,buf,micOK=false,listening=true,sim=null,nsdf=new Float32Array(256);
+let AC,analyser,buf,bbuf,micOK=false,listening=true,sim=null,nsdf=new Float32Array(256),micLevel=0,micPeak=0,micErr='';
 async function ensureAudio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')await AC.resume()}catch(e){}}
 async function ensureMic(){
  await ensureAudio(); if(micOK||!AC) return micOK;
  try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  analyser=AC.createAnalyser();analyser.fftSize=2048;AC.createMediaStreamSource(st).connect(analyser);buf=new Float32Array(2048);micOK=true}
- catch(e){micOK=false;toast(t('noMic'))}
+  analyser=AC.createAnalyser();analyser.fftSize=2048;analyser.smoothingTimeConstant=0;micStream=st;micSrc=AC.createMediaStreamSource(st);micSrc.connect(analyser);
+  // Safari only pulls audio through nodes that reach the speakers, so route the analyser to a silent gain.
+  const mute=AC.createGain();mute.gain.value=0;analyser.connect(mute);mute.connect(AC.destination);
+  buf=new Float32Array(2048);bbuf=new Uint8Array(2048);micOK=true;
+  if(AC.state!=='running')await AC.resume()}   // the permission prompt can leave the context interrupted on iPad
+ catch(e){micOK=false;micErr=String(e&&e.name||e);toast(t('noMic'))}
  try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
  return micOK}
 function detect(x,sr){               // normalized autocorrelation over the last 1024 samples; recorder range only
- const Nw=1024,o=x.length-Nw;let e=0;for(let i=0;i<Nw;i++)e+=x[o+i]*x[o+i];const rms=Math.sqrt(e/Nw);if(rms<.006)return null;
+ const Nw=1024,o=x.length-Nw;let e=0,dc=0;for(let i=0;i<Nw;i++)dc+=x[o+i];dc/=Nw;for(let i=0;i<Nw;i++){const v=x[o+i]-=dc;e+=v*v}
+ const rms=Math.sqrt(e/Nw);micLevel=rms;if(rms>micPeak)micPeak=rms;if(rms<.0012)return null;   // iPad mics are much quieter than iPhone ones
  const lo=Math.floor(sr/2100),hi=Math.min(255,Math.ceil(sr/400));let mx=0;
  for(let k=lo;k<=hi;k++){let a=0,q=0;for(let i=0,n=Nw-k;i<n;i++){const u=x[o+i],v=x[o+i+k];a+=u*v;q+=u*u+v*v}nsdf[k]=q?2*a/q:0;if(nsdf[k]>mx)mx=nsdf[k]}
  if(mx<.85)return null;let p=-1;
@@ -20,7 +25,12 @@ function detect(x,sr){               // normalized autocorrelation over the last
  return {m,c:(mf-m)*100,rms}}
 function readPitch(now){
  if(sim){if(now<sim.until)return {m:sim.m,c:0,rms:.2};sim=null}
- if(!micOK||!listening)return null;analyser.getFloatTimeDomainData(buf);return detect(buf,AC.sampleRate)}
+ if(!micOK||!listening){micLevel=0;return null}
+ if(analyser.getFloatTimeDomainData)analyser.getFloatTimeDomainData(buf);else{analyser.getByteTimeDomainData(bbuf);for(let i=0;i<2048;i++)buf[i]=(bbuf[i]-128)/128}
+ return detect(buf,AC.sampleRate)}
+let micStream,micSrc;
+const wake=()=>{if(AC&&AC.state!=='running')AC.resume().catch(()=>{})};
+document.addEventListener('pointerdown',wake,true);document.addEventListener('touchend',wake,true);
 function tone(m,dur,at){if(!AC)return;at=at||AC.currentTime;dur=Math.max(.14,dur);const o=AC.createOscillator(),g=AC.createGain();
  o.type='triangle';o.frequency.value=440*Math.pow(2,(m-69)/12);g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.22,at+.03);
  g.gain.setValueAtTime(.22,at+dur-.06);g.gain.linearRampToValueAtTime(0,at+dur);o.connect(g).connect(AC.destination);o.start(at);o.stop(at+dur+.03)}
