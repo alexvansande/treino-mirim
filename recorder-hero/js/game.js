@@ -15,10 +15,10 @@ function begin(demo){
  listening=!demo;cand=null;$('#ready').classList.remove('on');setTarget();say('#gSay',t('start'))}
 function setTarget(){const n=G.seq[G.idx],e=$('#gName');setFing($('#game .rec'),n?n.m:null);
  e.textContent=n?nm(n.m):'';e.style.background=n?col(n.m):'transparent';$('#gProg').textContent=Math.min(G.idx,G.seq.length)+'/'+G.seq.length}
-function hwGeom(){const W=hw.clientWidth,H=hw.clientHeight,sh=H/15;return {W,H,sh,hx:Math.max(128,W*.22),y:s=>H*.8-s*sh,sp:Math.max(92,W*.17),R:Math.min(sh*1.45,34)}}
+function hwGeom(){const W=hw.clientWidth,H=hw.clientHeight,sh=H/15;return {W,H,sh,hx:Math.max(128,W*.22),y:s=>H*.8-s*sh,sp:Math.max(112,W*.2),R:Math.min(sh*1.45,34)}}
 function hit(n,now,r){
  n.st=1;G.hits++;G.combo++;G.idx++;G.lastHit={m:n.m,t:now,peak:r?r.rms:.1,dip:false,min:1};G.armed=false;G.gap=false;G.latch=null;
- const g=hwGeom(),b=hw.getBoundingClientRect();burst(b.left+g.hx,b.top+g.y(stepI(n.m)),col(n.m));hop($('#gBird'));setTarget();
+ const g=hwGeom(),b=hw.getBoundingClientRect();(G.fly=G.fly||[]).push({m:n.m,x:g.hx,y:g.y(stepI(n.m)),t:now});burst(b.left+g.hx,b.top+g.y(stepI(n.m)),col(n.m));hop($('#gBird'));setTarget();
  if(!G.demo){const c=$('#gCombo');c.style.visibility=G.combo>=3?'visible':'hidden';c.textContent=t('combo')(G.combo);if(G.combo%5===0)say('#gSay',pick(t('praise')))}
  if(!G.rhythm&&G.idx>=G.seq.length)setTimeout(finish,450)}
 function gameTick(now,r,st,ms,raw){
@@ -41,9 +41,26 @@ function gameTick(now,r,st,ms,raw){
      if(st===null)G.latch=null}}}
  }
  drawHW(now,raw)}
+function drawBird(c,x,y,R,m,awake,now,i,flying){
+ const ink='#2a2356',cl=col(m),flap=Math.sin(now*(flying?30:13)+i*2);
+ c.save();c.translate(x,y+(awake&&!flying?Math.sin(now*5+i)*1.5:0));c.lineJoin='round';c.lineCap='round';
+ const wing=(rot,alpha)=>{c.save();c.translate(-R*.15,-R*.25);c.rotate(rot);c.globalAlpha*=alpha;c.fillStyle=cl;c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.ellipse(-R*.1,-R*.62,R*.34,R*.72,0,0,7);c.fill();c.stroke();c.fillStyle='#00000022';c.fill();c.restore()};
+ if(awake)wing(-.9+flap*.7,1);                                                      // far wing, behind the body
+ c.fillStyle=cl;c.strokeStyle=ink;c.lineWidth=3;c.beginPath();c.moveTo(-R*.7,-R*.1);c.lineTo(-R*1.55,-R*.38);c.lineTo(-R*1.5,R*.3);c.lineTo(-R*.7,R*.35);c.closePath();c.fill();c.stroke();   // tail
+ c.fillStyle='#f08a24';c.beginPath();c.moveTo(R*.9,-R*.32);c.lineTo(R*1.5,-R*.1);c.lineTo(R*.9,R*.1);c.closePath();c.fill();c.stroke();                                              // beak
+ c.fillStyle=cl;c.beginPath();c.ellipse(0,0,R*1.08,R*.94,0,0,7);c.fill();c.stroke();
+ c.fillStyle='#ffffffb8';c.beginPath();c.ellipse(R*.08,R*.3,R*.66,R*.5,0,0,7);c.fill();
+ if(awake){wing(.5+flap*.9,1);c.fillStyle='#fff';c.beginPath();c.arc(R*.5,-R*.36,R*.24,0,7);c.fill();c.stroke();c.fillStyle=ink;c.beginPath();c.arc(R*.56,-R*.36,R*.12,0,7);c.fill()}
+ else{c.fillStyle='#00000022';c.strokeStyle=ink;c.beginPath();c.ellipse(-R*.42,-R*.02,R*.42,R*.3,.5,0,7);c.fill();c.stroke();                                                          // folded wing
+  c.beginPath();c.arc(R*.5,-R*.4,R*.17,.15*Math.PI,.85*Math.PI);c.stroke();                                                                                                       // closed eye
+  const z=(now*.7+i*.37)%1;c.globalAlpha*=1-z;c.fillStyle=ink;c.font=`800 ${R*.5}px "Baloo 2",system-ui`;c.fillText('z',R*1.05+z*R*.5,-R*1-z*R*.8);c.globalAlpha/=1-z||1}
+ if(S.names&&!flying){c.fillStyle=ink;c.font=`800 ${R*.6}px "Baloo 2",system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillText(nm(m),R*.08,R*.34)}
+ c.restore()}
 function drawHW(now,raw){
  const g=hwGeom(),c=hc;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,g.W,g.H);
- c.strokeStyle='#2a235670';c.lineWidth=2;for(const s of[2,4,6,8,10]){c.beginPath();c.moveTo(14,g.y(s));c.lineTo(g.W-14,g.y(s));c.stroke()}
+ // The staff is five power lines strung to a pole; the notes are birds.
+ const px=g.W-26;c.fillStyle='#9a7653';c.fillRect(px,g.y(10)-16,10,g.H);c.fillRect(px-12,g.y(10)-8,34,7);
+ c.strokeStyle='#2a2356b0';c.lineWidth=2.5;for(const s of[2,4,6,8,10]){c.beginPath();c.moveTo(14,g.y(s));c.lineTo(px+5,g.y(s));c.stroke();c.fillStyle='#2a2356';c.fillRect(px-2,g.y(s)-4,14,8)}
  c.fillStyle='#2a2356';c.textAlign='center';c.textBaseline='alphabetic';c.font=`${g.sh*7.4}px "Apple Symbols","Noto Music","Segoe UI Symbol",serif`;c.fillText('\u{1D11E}',46,g.y(2)+g.sh*.2);
  c.fillStyle='#7a5cff14';c.fillRect(g.hx-g.R-8,8,2*g.R+16,g.H-16);
  const tt=now-G.t0,pps=g.sp/(G.beat||1);G.scroll+=(G.idx-G.scroll)*.2;
@@ -53,12 +70,13 @@ function drawHW(now,raw){
   const s=stepI(n.m),y=g.y(s);c.globalAlpha=n.st===2?.25:1;
   if(G.running&&G.rhythm&&n.d>1){c.fillStyle=col(n.m)+'66';c.fillRect(x,y-g.R*.45,n.d*G.beat*pps-g.R,g.R*.9)}
   if(s===0){c.strokeStyle='#2a235660';c.beginPath();c.moveTo(x-g.R-10,y);c.lineTo(x+g.R+10,y);c.stroke()}
-  const cur=i===G.idx,R=g.R*(cur?1+.07*Math.sin(now*6):1);
-  const up=s<6,sx=x+(up?R*.92:-R*.92);c.strokeStyle='#2a2356';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(sx,y);c.lineTo(sx,y+(up?-1:1)*g.sh*4.6);
-  if(n.d<1)c.quadraticCurveTo(sx+g.sh*2.2,y+(up?-1:1)*g.sh*3.4,sx+g.sh*1.2,y+(up?-1:1)*g.sh*2.2);c.stroke();
-  c.fillStyle=n.d>=2?'#fff':col(n.m);c.beginPath();c.ellipse(x,y,R*1.12,R*.94,-.3,0,7);c.fill();c.lineWidth=n.d>=2?7:3;c.strokeStyle=n.d>=2?col(n.m):'#2a2356';c.stroke();
-  if(n.d>=2){c.lineWidth=2;c.strokeStyle='#2a2356';c.beginPath();c.ellipse(x,y,R*1.12+4,R*.94+4,-.3,0,7);c.stroke()}
-  if(S.names){c.fillStyle='#2a2356';c.font=`800 ${R*.74}px "Baloo 2",system-ui`;c.fillText(nm(n.m),x,y+R*.06)}}
+  // A bird on a line is asleep on the wire; a bird in a space is awake and flapping between the wires.
+  const cur=i===G.idx,R=g.R*(cur?1+.06*Math.sin(now*6):1),awake=s%2===1;
+  drawBird(c,x,y,R,n.m,awake,now,i,false);
+  if(!awake){c.strokeStyle='#2a235690';c.lineWidth=2.5;c.beginPath();c.moveTo(x-R*1.25,y);c.lineTo(x+R*1.25,y);c.stroke()}}
+ // birds that were shooed fly up and away
+ G.fly=(G.fly||[]).filter(f=>now-f.t<1.1);
+ for(const f of G.fly){const a=now-f.t;c.globalAlpha=1-a/1.1;drawBird(c,f.x+a*90+a*a*260,f.y-a*330-Math.sin(a*9)*8,g.R*(1-a*.3),f.m,true,now,0,true)}
  c.globalAlpha=1;const n=G.seq[G.idx];
  if(n){c.strokeStyle='#7a5cff';c.lineWidth=5;c.setLineDash([9,7]);c.lineDashOffset=-now*30;c.beginPath();c.arc(g.hx,g.y(stepI(n.m)),g.R+9,0,7);c.stroke();c.setLineDash([])}
  // Live feedback ring: height = the pitch being heard; a faint sound is a big pale ring, a clear strong note a small sharp one.
