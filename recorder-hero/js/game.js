@@ -1,7 +1,7 @@
 // Recorder Hero: Scales and songs: the note highway on the staff, hits, scoring.
 'use strict';
 /* ---------- game ---------- */
-const hw=$('#hw'),hc=hw.getContext('2d');const G={seq:[],idx:0,running:false};
+const hw=$('#hw'),hc=hw.getContext('2d');const G={seq:[],idx:0,running:false},TOL=.75;
 function sizeHW(){hw.width=hw.clientWidth*dpr;hw.height=hw.clientHeight*dpr}
 const say=(id,s)=>{$(id).textContent=s};
 function hop(el){el.firstChild&&el.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18px) scale(1.08,.94)'},{transform:'translateY(0) scale(1)'}],{duration:320,easing:'ease-out'})}
@@ -34,7 +34,7 @@ function gameTick(now,r,st,ms){
     if(!G.armed){if(!lh||G.gap||(st!==null&&st!==lh.m&&ms>=.045)||(r&&r.rms<lh.peak*.5)||(n.m===lh.m&&now-lh.t>1.4))G.armed=true;else if(r)lh.peak=Math.max(lh.peak,r.rms)}
     if(G.armed){
      if(st===n.m&&ms>=.045)hit(n,now,r);
-     else if(st!==null&&ms>=.17&&st!==G.latch&&(!lh||st!==lh.m||G.gap)){G.latch=st;G.wrong++;G.combo=0;$('#gCombo').style.visibility='hidden';
+     else if(st!==null&&ms>=.3&&st!==G.latch&&(!lh||st!==lh.m||G.gap)){G.latch=st;G.wrong++;G.combo=0;$('#gCombo').style.visibility='hidden';
       say('#gSay',st===n.m+12?t('soft'):t('wrong')(nm(st),nm(n.m)))}
      if(st===null)G.latch=null}}}
  }
