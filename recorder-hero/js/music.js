@@ -38,7 +38,10 @@ const SONGS=[
  {id:'brilha',lv:2,t:{pt:'Brilha, Brilha, Estrelinha',en:'Twinkle, Twinkle, Little Star'},n:tune('c c g g a a g:2 f f e e d d c:2 g g f f e e d:2 g g f f e e d:2 c c g g a a g:2 f f e e d d c:2')},
  {id:'parabens',lv:2,t:{pt:'Parabéns pra Você',en:'Happy Birthday'},n:tune('c:.75 c:.25 d c f e:2 c:.75 c:.25 d c g f:2 c:.75 c:.25 C a f e d bb:.75 bb:.25 a f g f:2')},
  {id:'primavera',lv:3,t:{pt:'A Primavera (Vivaldi)',en:'Spring (Vivaldi)'},n:tune('c:.5 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 f:.25 g:.25 f:.5 e:.5 d:2')},
- {id:'elise',lv:3,t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')}
+ {id:'elise',lv:3,t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')},
+ // Untitled 1: from a sheet in E major, moved to C major and folded into the recorder's easy octave,
+ // so every note is a plain fingering. The verse rides high on G, the chorus answers underneath.
+ {id:'untitled1',lv:2,t:{pt:'Untitled 1',en:'Untitled 1'},n:tune('g:.5 g:.5 g g a g:.5 g:.5 g g a C b a:.5 g:.5 f f:.5 f:.5 f f f f:.5 f:.5 f f g:.5 a:.5 a g a b b g a:.5 C:.5 g:.5 a:.5 a:2 g:.5 a:.5 g:.5 a:.5 f e e c:.5 f:.5 f:.5 e d:.5 d:.5 c c:.5 f e e c:.5 f:.5 f e c:2')}
 ];
 
 const LV={
