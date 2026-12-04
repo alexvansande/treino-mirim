@@ -2,8 +2,11 @@
 'use strict';
 /* ---------- words ---------- */
 const TX={pt:{
- ofIngrid:'da Ingrid',free:'Tocar livre',freeSub:'Toque qualquer nota e veja se está afinada',scales:'Escalas',scalesSub:'Suba, desça e pule de nota em nota',
- songs:'Músicas',songsSub:'Ode à Alegria, Bate o Sino, Für Elise e mais',myPrizes:'Meus prêmios',rhythm:'Tocar no ritmo',slow:'Devagar',fast:'Rápido',
+ ofIngrid:'da Ingrid',free:'Tocar livre',freeSub:'Toque qualquer nota, veja a dedilhação e se está afinada', easy:'Fácil',easySub:'Escalas: suba, desça e pule de nota em nota',
+ medium:'Médio',mediumSub:'As primeiras músicas',hard:'Difícil',hardSub:'Músicas mais complicadas',
+ lockMed:n=>`Termine mais ${n} ${n>1?'fáceis':'fácil'} para abrir`,lockHard:n=>`Termine mais ${n} ${n>1?'médios':'médio'} para abrir`,
+ lockCard:'Termine duas do nível anterior',lockPrev:'Termine a anterior para abrir',listen2:'Ouvir a música',stopListen:'Parar',
+ myPrizes:'Meus prêmios',rhythm:'Tocar no ritmo',slow:'Devagar',fast:'Rápido',
  hintOrder:'Espante os passarinhos na ordem, sem pressa. Dormindo agarrado no fio = nota na linha. Acordado, em pé no fio = nota no espaço.',hintRhythm:'Espante cada passarinho quando ele chegar no círculo. Dormindo agarrado no fio = nota na linha. Acordado, em pé no fio = nota no espaço.',
  play:'Tocar!',listen:'Ouvir primeiro',again:'De novo',nextLv:'Próxima',menu:'Início',settings:'Ajustes',language:'Idioma',recType:'Tipo de flauta',
  baroque:'Barroca',german:'Germânica',recHelp:'Só muda o Fá. Olhe atrás da flauta: B = barroca, G = germânica.',tapKeys:'Mostrar botões de notas na tela',showNames:'Escrever o nome da nota nos passarinhos',tapWake:'Toque na tela para ligar o microfone',micTest:'Testar microfone',
@@ -21,8 +24,11 @@ const TX={pt:{
  pz:{bow:'Laço',flower:'Flor',hat:'Chapéu de festa',shades:'Óculos escuros',phones:'Fones',crown:'Coroa',egg1:'O ovo racha',egg2:'O ovo abre!',pet3:'Bichinho com asas'},
  surprise:'Surpresa'
 },en:{
- ofIngrid:"Ingrid's",free:'Free play',freeSub:"Play any note and see if it's in tune",scales:'Scales',scalesSub:'Go up, down and jump between notes',
- songs:'Songs',songsSub:'Ode to Joy, Jingle Bells, Für Elise and more',myPrizes:'My prizes',rhythm:'Play in rhythm',slow:'Slow',fast:'Fast',
+ ofIngrid:"Ingrid's",free:'Free play',freeSub:'Play any note, see the fingering and if it is in tune', easy:'Easy',easySub:'Scales: go up, down and jump between notes',
+ medium:'Medium',mediumSub:'The first songs',hard:'Hard',hardSub:'Trickier songs',
+ lockMed:n=>`Finish ${n} more easy ${n>1?'ones':'one'} to open`,lockHard:n=>`Finish ${n} more medium ${n>1?'ones':'one'} to open`,
+ lockCard:'Finish two from the tier below',lockPrev:'Finish the one before to open',listen2:'Listen to the song',stopListen:'Stop',
+ myPrizes:'My prizes',rhythm:'Play in rhythm',slow:'Slow',fast:'Fast',
  hintOrder:'Shoo the birds in order, no rush. Asleep hugging the wire = note on a line. Awake, standing on the wire = note in a space.',hintRhythm:'Shoo each bird when it reaches the circle. Asleep hugging the wire = note on a line. Awake, standing on the wire = note in a space.',
  play:'Play!',listen:'Listen first',again:'Again',nextLv:'Next',menu:'Home',settings:'Settings',language:'Language',recType:'Recorder type',
  baroque:'Baroque',german:'German',recHelp:'Only changes F. Look at the back of the recorder: B = baroque, G = German.',tapKeys:'Show note buttons on screen',showNames:'Write the note name on the birds',tapWake:'Tap the screen to turn on the microphone',micTest:'Test microphone',

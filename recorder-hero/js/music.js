@@ -37,15 +37,15 @@ const SONGS=[
  {id:'balao',lv:2,t:{pt:'Cai, Cai, Balão',en:'Cai, Cai, Balão (Brazil)'},n:tune('g g f e:2 g g f e:2 g:.5 a:.5 g:.5 f:.5 e d:2 d:.5 e:.5 f d:.5 e:.5 f d:.5 e:.5 f g:.5 a:.5 g:.5 f:.5 e:.5 d:.5 c:2')},
  {id:'brilha',lv:2,t:{pt:'Brilha, Brilha, Estrelinha',en:'Twinkle, Twinkle, Little Star'},n:tune('c c g g a a g:2 f f e e d d c:2 g g f f e e d:2 g g f f e e d:2 c c g g a a g:2 f f e e d d c:2')},
  {id:'parabens',lv:2,t:{pt:'Parabéns pra Você',en:'Happy Birthday'},n:tune('c:.75 c:.25 d c f e:2 c:.75 c:.25 d c g f:2 c:.75 c:.25 C a f e d bb:.75 bb:.25 a f g f:2')},
- {id:'primavera',lv:3,t:{pt:'A Primavera (Vivaldi)',en:'Spring (Vivaldi)'},n:tune('c:.5 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 f:.25 g:.25 f:.5 e:.5 d:2')},
- {id:'elise',lv:3,t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')},
  // Untitled 1: from a sheet in E major, moved to C major and folded into the recorder's easy octave,
  // so every note is a plain fingering. The verse rides high on G, the chorus answers underneath.
- {id:'untitled1',lv:2,t:{pt:'Untitled 1',en:'Untitled 1'},n:tune('g:.5 g:.5 g g a g:.5 g:.5 g g a C b a:.5 g:.5 f f:.5 f:.5 f f f f:.5 f:.5 f f g:.5 a:.5 a g a b b g a:.5 C:.5 g:.5 a:.5 a:2 g:.5 a:.5 g:.5 a:.5 f e e c:.5 f:.5 f:.5 e d:.5 d:.5 c c:.5 f e e c:.5 f:.5 f e c:2')}
+ {id:'untitled1',lv:3,t:{pt:'Untitled 1',en:'Untitled 1'},n:tune('g:.5 g:.5 g g a g:.5 g:.5 g g a C b a:.5 g:.5 f f:.5 f:.5 f f f f:.5 f:.5 f f g:.5 a:.5 a g a b b g a:.5 C:.5 g:.5 a:.5 a:2 g:.5 a:.5 g:.5 a:.5 f e e c:.5 f:.5 f:.5 e d:.5 d:.5 c c:.5 f e e c:.5 f:.5 f e c:2')},
+ {id:'primavera',lv:3,t:{pt:'A Primavera (Vivaldi)',en:'Spring (Vivaldi)'},n:tune('c:.5 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 f:.25 g:.25 f:.5 e:.5 d:2')},
+ {id:'elise',lv:3,t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')},
 ];
 
-const LV={
- scales:[
+// Three tiers. Easy is always open; every two levels finished in a tier opens one more in the tier above.
+const SCALES=[
   {id:'s1',t:{pt:'Sol, Lá, Si',en:'G, A, B'},n:sc([79,81,83,81,79,81,83,83,81,81,79])},
   {id:'s2',t:{pt:'Até o Ré agudo',en:'Up to high D'},n:sc([79,81,83,84,86,84,83,81,79])},
   {id:'s3',t:{pt:'Pulinhos',en:'Little jumps'},n:sc([79,83,81,84,83,86,84,81,83,79])},
@@ -53,8 +53,20 @@ const LV={
   {id:'s5',t:{pt:'Escala de Dó inteira',en:'Whole C scale'},n:sc([72,74,76,77,79,81,83,84,83,81,79,77,76,74,72])},
   {id:'s6',t:{pt:'Pula-pula',en:'Jumping scale'},n:sc([72,76,74,77,76,79,77,81,79,83,81,84,83,81,79,77,76,74,72])},
   {id:'s7',t:{pt:'Surpresa',en:'Surprise'},rand:true,n:sc([79,81,83,84,86])}
- ],
- songs:SONGS};
+ ];
+const LV={easy:SCALES,medium:SONGS.filter(L=>L.lv<3),hard:SONGS.filter(L=>L.lv===3)};
+const TIERS=['easy','medium','hard'];
+const doneIn=k=>LV[k].filter(L=>S.best[L.id]).length;          // a level counts as done once it has earned a star
+// Levels every tier starts with, before anything is earned.
+const HEADSTART={easy:Infinity,medium:4,hard:0};
+// Past the head start: two finished below opens the next level, and after that each one you finish
+// opens the next, so a tier is never walled off by having fewer levels beneath it than above.
+const openCount=k=>{if(k==='easy')return LV.easy.length;
+ const below=doneIn(TIERS[TIERS.indexOf(k)-1]);
+ const earned=below<2?0:Math.floor(below/2)+doneIn(k);
+ return Math.min(LV[k].length,Math.max(HEADSTART[k],earned))};
+const isOpen=(k,i)=>i<openCount(k);
+const needFor=k=>Math.max(0,2-doneIn(TIERS[TIERS.indexOf(k)-1]));  // 0 = gate passed, just finish the ones already open
 function surprise(){const pool=[79,81,83,84,86];let i=Math.floor(rnd()*5),o=[];for(let k=0;k<12;k++){o.push(pool[i]);i=Math.max(0,Math.min(4,i+pick([-2,-1,-1,1,1,2])))}return sc(o)}
 
 /* ---------- prizes ---------- */

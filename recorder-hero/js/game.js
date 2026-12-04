@@ -6,15 +6,23 @@ function sizeHW(){hw.width=hw.clientWidth*dpr;hw.height=hw.clientHeight*dpr}
 const say=(id,s)=>{$(id).textContent=s};
 function hop(el){el.firstChild&&el.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18px) scale(1.08,.94)'},{transform:'translateY(0) scale(1)'}],{duration:320,easing:'ease-out'})}
 function openLevel(L){
- G.L=L;G.seq=(L.rand?surprise():L.n).map(n=>({m:n[0],d:n[1],sp:n[2],st:0}));G.running=false;G.idx=0;G.scroll=0;
- show('game');$('#gTitle').textContent=L.t[S.lang];$('#rTitle').textContent=L.t[S.lang];$('#rHint').textContent=t(S.rhythm?'hintRhythm':'hintOrder');
- $('#result').classList.remove('on');$('#ready').classList.add('on');buildTaps($('#gTaps'),G.seq.map(n=>n.m));setTarget();say('#gSay',t('start'));$('#gCombo').style.visibility='hidden'}
+ G.L=L;G.seq=(L.rand?surprise():L.n).map(n=>({m:n[0],d:n[1],sp:n[2],st:0}));G.idx=0;G.scroll=0;
+ show('game');$('#gTitle').textContent=L.t[S.lang];
+ $('#result').classList.remove('on');buildTaps($('#gTaps'),G.seq.map(n=>n.m));$('#gCombo').style.visibility='hidden';
+ begin(false)}                                       // no "ready?" gate: the song is live as soon as it opens
 function begin(demo){
  G.demo=demo;G.rhythm=demo||S.rhythm;G.beat=60/(S.fast&&S.rhythm?96:63);let b=0;G.seq.forEach(n=>{n.st=0;n.t=b*G.beat;b+=n.d});
- Object.assign(G,{idx:0,scroll:0,wrong:0,combo:0,hits:0,armed:true,lastHit:null,gap:true,latch:null,running:true,t0:performance.now()/1000+(G.rhythm?4*G.beat:0)});
- listening=!demo;cand=null;$('#ready').classList.remove('on');setTarget();say('#gSay',t('start'))}
+ Object.assign(G,{idx:0,scroll:0,wrong:0,combo:0,hits:0,armed:true,lastHit:null,gap:true,latch:null,fly:[],running:true,t0:performance.now()/1000+(G.rhythm?4*G.beat:0)});
+ listening=!demo;cand=null;setTarget();setDemoBtn();say('#gSay',t(demo?'listen2':'start'))}
+// The round button by the title: a triangle to hear the song, a square to stop it again.
+function setDemoBtn(){const b=$('#demoBtn');if(!b)return;b.classList.toggle('on',!!G.demo);
+ $('#demoIcon').setAttribute('d',G.demo?'M6 6h12v12H6z':'M8 5v14l11-7z');b.setAttribute('aria-label',t(G.demo?'stopListen':'listen2'))}
+function toggleDemo(){G.demo?begin(false):begin(true)}
 function setTarget(){const n=G.seq[G.idx],e=$('#gName');setFing($('#game .rec'),n?n.m:null);
  e.textContent=n?spell(n).name:'';e.style.background=n?col(n.m):'transparent';$('#gProg').textContent=Math.min(G.idx,G.seq.length)+'/'+G.seq.length}
+function capsule(c,x,y,w,h){const r=Math.min(h,w)/2;c.beginPath();
+ if(c.roundRect)return c.roundRect(x,y,w,h,r);
+ c.moveTo(x+r,y);c.lineTo(x+w-r,y);c.arc(x+w-r,y+r,r,-Math.PI/2,Math.PI/2);c.lineTo(x+r,y+h);c.arc(x+r,y+r,r,Math.PI/2,-Math.PI/2);c.closePath()}
 function hwGeom(){const W=hw.clientWidth,H=hw.clientHeight,sh=H/12.6;return {W,H,sh,hx:Math.max(sh*4.3,W*.22),y:s=>H*.87-s*sh,sp:Math.max(112,W*.2),R:Math.min(sh*.8,40)}}
 function hit(n,now,r){
  n.st=1;G.hits++;G.combo++;G.idx++;G.lastHit={m:n.m,t:now,peak:r?r.rms:.1,dip:false,min:1};G.armed=false;G.gap=false;G.latch=null;
@@ -77,6 +85,13 @@ function drawHW(now,raw){
   // A bird on a line is asleep on the wire; a bird in a space is awake and flapping between the wires.
   const cur=i===G.idx,R=g.R*(cur?1+.06*Math.sin(now*6):1),awake=((s%2)+2)%2===1;
   drawBird(c,x,y,R,n.m,awake,now,i,false,g.sh,w.name);
+  // Health bar: how long to hold the note. Only the bird you play next and the one after it carry one.
+  if(i===G.idx||i===G.idx+1){const bw=R*(.8+n.d*.85),bh=R*.26,bx=x-bw/2,by=y-R*2.05,a=c.globalAlpha;
+   c.globalAlpha=a*(cur?1:.45);
+   capsule(c,bx,by,bw,bh);c.fillStyle='#2a235620';c.fill();
+   let fr=1;if(G.running&&G.rhythm&&cur)fr=Math.max(0,Math.min(1,1-(tt-n.t)/(n.d*G.beat)));
+   if(fr>0){capsule(c,bx,by,bw*fr,bh);c.fillStyle=col(n.m);c.fill()}
+   capsule(c,bx,by,bw,bh);c.strokeStyle='#2a235660';c.lineWidth=1.5;c.stroke();c.globalAlpha=a}
   if(w.acc){c.fillStyle='#2a2356';c.font=`800 ${R*1.15}px "Baloo 2",system-ui`;c.textAlign='center';c.textBaseline='middle';c.fillText(w.acc,x-R*1.75,y)}}
  // birds that were shooed fly up and away
  G.fly=(G.fly||[]).filter(f=>now-f.t<1.1);
@@ -90,14 +105,14 @@ function drawHW(now,raw){
   c.globalAlpha=al*.9;c.strokeStyle='#fff';c.lineWidth=lw+4;c.stroke();c.globalAlpha=al;c.strokeStyle=col(fb.m);c.lineWidth=lw;c.stroke();c.globalAlpha=1}
  if(G.running&&G.rhythm&&tt<0){c.fillStyle='#7a5cff';c.font='800 96px "Baloo 2",system-ui';c.fillText(Math.ceil(-tt/G.beat),g.W*.6,g.H*.45)}}
 function finish(){
- if(!G.running)return;G.running=false;if(G.demo){listening=true;$('#ready').classList.add('on');G.seq.forEach(n=>n.st=0);G.idx=0;G.scroll=0;setTarget();return}
+ if(!G.running)return;G.running=false;if(G.demo){begin(false);return}
  const n=G.seq.length,q=G.rhythm?G.hits/n:1-G.wrong/n,stars=G.rhythm?(q>=.9?3:q>=.6?2:G.hits?1:0):(G.wrong/n<=.1?3:G.wrong/n<=.35?2:1);
  const old=S.bank;S.bank+=stars;S.best[G.L.id]=Math.max(S.best[G.L.id]||0,stars);dayMark();save();
  const np=PRIZES.filter(p=>p.at>old&&p.at<=S.bank);
  $('#res3').innerHTML=starsHTML(stars,'got');$('#resTitle').textContent=t('res')[stars];
  $('#resTxt').textContent=(G.rhythm?t('resRhythm')(G.hits,n):t('resOrder')(G.wrong))+(stars?`  +${stars} ★`:'');
  const pe=$('#resPrize');pe.hidden=!np.length;if(np.length)pe.textContent=t('newPrize')(np.map(p=>t('pz')[p.id]).join(', '));
- const list=LV[listKind],i=list.indexOf(G.L);$('#nextBtn').hidden=i<0||i>=list.length-1;
+ const list=LV[listKind],i=list.indexOf(G.L);$('#nextBtn').hidden=i<0||i>=list.length-1||!isOpen(listKind,i+1);
  $('#result').classList.add('on');$('#gBird').classList.add('dance');refresh();
  if(stars){confetti();listening=false;fanfare();setTimeout(()=>listening=true,900)}}
 function dayMark(){const d=new Date(),k=x=>x.getFullYear()+'-'+(x.getMonth()+1)+'-'+x.getDate(),td=k(d);if(S.last===td)return;
