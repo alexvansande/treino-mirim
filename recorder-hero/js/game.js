@@ -6,14 +6,23 @@ function sizeHW(){hw.width=hw.clientWidth*dpr;hw.height=hw.clientHeight*dpr}
 const say=(id,s)=>{$(id).textContent=s};
 function hop(el){el.firstChild&&el.animate([{transform:'translateY(0) scale(1)'},{transform:'translateY(-18px) scale(1.08,.94)'},{transform:'translateY(0) scale(1)'}],{duration:320,easing:'ease-out'})}
 function openLevel(L){
- G.L=L;G.seq=(L.rand?surprise():L.n).map(n=>({m:n[0],d:n[1],sp:n[2],st:0}));G.idx=0;G.scroll=0;
+ G.L=L;G.seq=(L.rand?surprise():L.n).map(n=>({m:n[0],d:n[1],sp:n[2],r:n[3]||0,st:0}));G.idx=0;G.scroll=0;
  show('game');$('#gTitle').textContent=L.t[S.lang];
  $('#result').classList.remove('on');buildTaps($('#gTaps'),G.seq.map(n=>n.m));$('#gCombo').style.visibility='hidden';
  begin(false)}                                       // no "ready?" gate: the song is live as soon as it opens
 function begin(demo){
- G.demo=demo;G.rhythm=demo||S.rhythm;G.beat=60/(S.fast&&S.rhythm?96:63);let b=0;G.seq.forEach(n=>{n.st=0;n.t=b*G.beat;b+=n.d});
+ // Each song carries its own speed; Fast plays it as written, Slow takes it down to two thirds.
+ // r is the rest after a note: it holds the song's silences, which is what the band plays over.
+ G.demo=demo;G.rhythm=demo||rhyOn(G.L);G.beat=60/((G.L.bpm||96)*(S.fast&&G.rhythm?1:.656));
+ let b=0;G.seq.forEach(n=>{n.st=0;n.t=b*G.beat;b+=n.d+n.r});
  Object.assign(G,{idx:0,scroll:0,wrong:0,combo:0,hits:0,armed:true,lastHit:null,gap:true,latch:null,fly:[],running:true,t0:performance.now()/1000+(G.rhythm?4*G.beat:0)});
- listening=!demo;cand=null;setTarget();setDemoBtn();say('#gSay',t(demo?'listen2':'start'))}
+ bandStop();if(G.rhythm&&G.L.band)bandStart(G.L.band);
+ listening=!demo;cand=null;setTarget();setDemoBtn();setRhyBtn();say('#gSay',t(demo?'listen2':'start'))}
+// The second round button by the title: play this song in rhythm, with the band if it has one.
+function setRhyBtn(){const b=$('#rhyBtn');if(!b)return;const on=rhyOn(G.L);
+ b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
+ b.setAttribute('aria-label',t(on?'rhythmOff':'rhythmOn'))}
+function toggleRhy(){S.rhy[G.L.id]=!rhyOn(G.L);save();begin(false);refresh()}
 // The round button by the title: a triangle to hear the song, a square to stop it again.
 function setDemoBtn(){const b=$('#demoBtn');if(!b)return;b.classList.toggle('on',!!G.demo);
  $('#demoIcon').setAttribute('d',G.demo?'M6 6h12v12H6z':'M8 5v14l11-7z');b.setAttribute('aria-label',t(G.demo?'stopListen':'listen2'))}
@@ -105,12 +114,14 @@ function drawHW(now,raw){
   c.globalAlpha=al*.9;c.strokeStyle='#fff';c.lineWidth=lw+4;c.stroke();c.globalAlpha=al;c.strokeStyle=col(fb.m);c.lineWidth=lw;c.stroke();c.globalAlpha=1}
  if(G.running&&G.rhythm&&tt<0){c.fillStyle='#7a5cff';c.font='800 96px "Baloo 2",system-ui';c.fillText(Math.ceil(-tt/G.beat),g.W*.6,g.H*.45)}}
 function finish(){
- if(!G.running)return;G.running=false;if(G.demo){begin(false);return}
+ if(!G.running)return;G.running=false;bandStop();if(G.demo){begin(false);return}
  const n=G.seq.length,q=G.rhythm?G.hits/n:1-G.wrong/n,stars=G.rhythm?(q>=.9?3:q>=.6?2:G.hits?1:0):(G.wrong/n<=.1?3:G.wrong/n<=.35?2:1);
- const old=S.bank;S.bank+=stars;S.best[G.L.id]=Math.max(S.best[G.L.id]||0,stars);dayMark();save();
+ // Playing in rhythm with the band is the hard way to do it, so every star counts double.
+ const bonus=G.rhythm&&G.L.band?stars:0;
+ const old=S.bank;S.bank+=stars+bonus;S.best[G.L.id]=Math.max(S.best[G.L.id]||0,stars);dayMark();save();
  const np=PRIZES.filter(p=>p.at>old&&p.at<=S.bank);
  $('#res3').innerHTML=starsHTML(stars,'got');$('#resTitle').textContent=t('res')[stars];
- $('#resTxt').textContent=(G.rhythm?t('resRhythm')(G.hits,n):t('resOrder')(G.wrong))+(stars?`  +${stars} ★`:'');
+ $('#resTxt').textContent=(G.rhythm?t('resRhythm')(G.hits,n):t('resOrder')(G.wrong))+(stars?`  +${stars+bonus} ★`+(bonus?' '+t('withBand'):''):'');
  const pe=$('#resPrize');pe.hidden=!np.length;if(np.length)pe.textContent=t('newPrize')(np.map(p=>t('pz')[p.id]).join(', '));
  const list=LV[listKind],i=list.indexOf(G.L);$('#nextBtn').hidden=i<0||i>=list.length-1||!isOpen(listKind,i+1);
  $('#result').classList.add('on');$('#gBird').classList.add('dance');refresh();

@@ -14,7 +14,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute"><symbol id="star" viewBox="0 0 24 24"><path d="M12 1.8l3 6.4 7 .9-5.2 4.8 1.4 6.9L12 17.4l-6.2 3.4 1.4-6.9L2 9.1l7-.9z"/></symbol></svg>
@@ -65,7 +65,7 @@
 
 <!-- GAME -->
 <section id="game" class="screen">
-  <header class="top"><button class="round" id="gameBack" aria-label="Voltar">←</button><button class="round listen" id="demoBtn"><svg viewBox="0 0 24 24"><path id="demoIcon" d="M8 5v14l11-7z"/></svg></button><h1 id="gTitle" style="font-size:26px"></h1><div class="grow"></div>
+  <header class="top"><button class="round" id="gameBack" aria-label="Voltar">←</button><button class="round listen" id="demoBtn"><svg viewBox="0 0 24 24"><path id="demoIcon" d="M8 5v14l11-7z"/></svg></button><button class="round rhy" id="rhyBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2.5 17.5 21h-11z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.4 16.4h9.2" stroke="currentColor" stroke-width="2"/><path d="M12 12.5 16.6 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><h1 id="gTitle" style="font-size:26px"></h1><div class="grow"></div>
     <div class="mic" title="mic"><i></i></div><div class="chip" id="gCombo" style="visibility:hidden"></div><div class="chip" id="gProg">0/0</div></header>
   <div class="play">
     <div class="recWrap"><div class="rec" style="flex:1;min-height:0;width:100%;display:flex"></div><div class="tname" id="gName"></div></div>
@@ -123,15 +123,17 @@
   <div class="row"><button class="btn alt" id="resetBtn" style="font-size:16px" data-t="reset"></button><button class="btn" id="setClose" data-t="done"></button></div>
 </div></div>
 
-<script src="js/state.js?v=12"></script>
-<script src="js/i18n.js?v=12"></script>
-<script src="js/music.js?v=12"></script>
-<script src="js/art.js?v=12"></script>
-<script src="js/audio.js?v=12"></script>
-<script src="js/fx.js?v=12"></script>
-<script src="js/ui.js?v=12"></script>
-<script src="js/game.js?v=12"></script>
-<script src="js/free.js?v=12"></script>
-<script src="js/main.js?v=12"></script>
+<script src="js/state.js?v=16"></script>
+<script src="js/i18n.js?v=16"></script>
+<script src="js/music.js?v=16"></script>
+<script src="js/songdata.js?v=16"></script>
+<script src="js/art.js?v=16"></script>
+<script src="js/audio.js?v=16"></script>
+<script src="js/band.js?v=16"></script>
+<script src="js/fx.js?v=16"></script>
+<script src="js/ui.js?v=16"></script>
+<script src="js/game.js?v=16"></script>
+<script src="js/free.js?v=16"></script>
+<script src="js/main.js?v=16"></script>
 </body>
 </html>

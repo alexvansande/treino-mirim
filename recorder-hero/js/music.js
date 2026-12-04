@@ -24,7 +24,10 @@ const ode3=[[A,1],[A,1],[B,1],[Gn,1],[A,1],[B,.5],[C,.5],[B,1],[Gn,1],[A,1],[B,.
 const sc=a=>a.map(m=>[m,1]);
 // Song notes are [pitch, beats] (add a third value 1 to spell a black-key note as a sharp instead of a flat).
 // Pitches are how the recorder sounds: written C (lowest note) = 72, D 74, E 76, F 77, G 79, A 81, B 83, high C 84, high D 86, high E 88.
-const tune=(str)=>str.trim().split(/\s+/).map(k=>{const [a,b]=k.split(':');const sp=a.endsWith('#');return sp?[TN[a.slice(0,-1)]+1,+b||1,1]:[TN[a],+b||1]});
+// A "-:beats" token is a rest: it is stored as waiting time on the note before it (index 3).
+const tune=(str)=>{const o=[];str.trim().split(/\s+/).forEach(k=>{const [a,b]=k.split(':');
+ if(a==='-'){if(o.length)o[o.length-1][3]=(o[o.length-1][3]||0)+(+b||1);return}
+ o.push(a.endsWith('#')?[TN[a.slice(0,-1)]+1,+b||1,1]:[TN[a],+b||1])});return o};
 const TN={c:72,d:74,e:76,f:77,g:79,a:81,bb:82,b:83,C:84,D:86,E:88};
 const SONGS=[
  {id:'buns',lv:1,t:{pt:'Pãezinhos Quentes',en:'Hot Cross Buns'},n:tune('b a g:2 b a g:2 g:.5 g:.5 g:.5 g:.5 a:.5 a:.5 a:.5 a:.5 b a g:2')},
@@ -37,9 +40,25 @@ const SONGS=[
  {id:'balao',lv:2,t:{pt:'Cai, Cai, Balão',en:'Cai, Cai, Balão (Brazil)'},n:tune('g g f e:2 g g f e:2 g:.5 a:.5 g:.5 f:.5 e d:2 d:.5 e:.5 f d:.5 e:.5 f d:.5 e:.5 f g:.5 a:.5 g:.5 f:.5 e:.5 d:.5 c:2')},
  {id:'brilha',lv:2,t:{pt:'Brilha, Brilha, Estrelinha',en:'Twinkle, Twinkle, Little Star'},n:tune('c c g g a a g:2 f f e e d d c:2 g g f f e e d:2 g g f f e e d:2 c c g g a a g:2 f f e e d d c:2')},
  {id:'parabens',lv:2,t:{pt:'Parabéns pra Você',en:'Happy Birthday'},n:tune('c:.75 c:.25 d c f e:2 c:.75 c:.25 d c g f:2 c:.75 c:.25 C a f e d bb:.75 bb:.25 a f g f:2')},
- // Untitled 1: from a sheet in E major, moved to C major and folded into the recorder's easy octave,
- // so every note is a plain fingering. The verse rides high on G, the chorus answers underneath.
- {id:'untitled1',lv:3,t:{pt:'Untitled 1',en:'Untitled 1'},n:tune('g:.5 g:.5 g g a g:.5 g:.5 g g a C b a:.5 g:.5 f f:.5 f:.5 f f f f:.5 f:.5 f f g:.5 a:.5 a g a b b g a:.5 C:.5 g:.5 a:.5 a:2 g:.5 a:.5 g:.5 a:.5 f e e c:.5 f:.5 f:.5 e d:.5 d:.5 c c:.5 f e e c:.5 f:.5 f e c:2')},
+ // STW: from a sheet in E major, moved to C major and folded into the recorder's easy octave,
+ // so every note is a plain fingering and nothing needs a half-holed thumb. Two registers meet on F:
+ // the verse rides high (F-C), the chorus answers underneath (C-F). Split in two so one part fits in
+ // one sitting; the second half is the one that climbs to the top of the easy range.
+ {id:'stw1',lv:3,hide:1,bpm:95,t:{pt:'STW: começo',en:'STW: beginning'},n:tune('g:.5 g:.5 g g a g:.5 g:.5 g g a C b a:.5 g:.5 f f:.5 f:.5 f f f f:.5 f:.5 f f g:.5 a:.5 a g a b b g a:.5 C:.5 g:.5 a:.5 a:2 g:.5 a:.5 g:.5 a:.5 f e e c:.5 f:.5 f:.5 e d:.5 d:.5 c c:.5 f e e c:.5 f:.5 f e c:2')},
+ {id:'stw2',lv:3,hide:1,bpm:95,t:{pt:'STW: final',en:'STW: ending'},n:tune('f:.5 e d:.5 d:.5 d:.5 d d c a:.5 e:.5 g g:2 e:.5 e:.5 e f e e c:.5 f:.5 f e C:.5 g:.5 b b:2 g:.5 g:.5 g:.5 g:.5 f C:.5 D:.5 b:2 g g g g a:.5 b:.5 a:.5 f:.5 a b a:.5 a:.5 g a:.5 a:.5 g a:1.5 e:.5 g:2 e f e d e d c:2')},
+ // MWOR: read off the piano right hand, which turned out to be the accompaniment and not the
+ // tune, so this one is wrong at the root. Kept only as a record; hidden from the lists.
+ {id:'mwor',lv:3,hide:1,bpm:115,t:{pt:'MWOR',en:'MWOR'},n:tune('D:2 g:2 D:2 g:2 C:2 g:2 b:2 g:2 C:.5 C:.5 C:.5 C:.5 C:.5 b:.5 b:.5 b:.5 b:.5 a:.5 a:.5 a:.5 a:.5 g:.5 g:.5 g:.5 g:.5 a:.5 a:.5 a:1 g:.5 C:.5 C:.5 C:.5 C:.5 C:1 b:.5 b:.5 b:1 a:1 a:1 g:.5 g:1 a:1 b:1 C:1 D:2 C:2 C:.5 D:1 D:.5 C:.5 a:.5 C:.5 D:.5 C:.5 D:.5 C:.5 D:.5 a:2 b:1 C:1 f:2 e:2 c:3')},
+ // Stop The Wedding, from the Vocal Guide track of the song's own MIDI: the sung line, not the
+ // piano part. E major moved to C major an octave up (+8), which lands every note between C5 and
+ // B5 with no accidental and no half-holed thumb; one low phrase is lifted an octave to fit.
+ // band:'stw' is the bass, guitar and drums that play along in rhythm mode.
+ {id:'stw',lv:3,bpm:132,band:'stw',t:{pt:'Stop The Wedding',en:'Stop The Wedding'},n:tune(`
+  f:1 e:1 e:1 c:0.5 f:1 e:1 d:0.5 c:0.5 c:1 c:0.5 f:1 e:1 e:1 c:0.5 f:1 e:0.5 d:0.5 d:1 d:0.5 d:0.5 d:1.5
+  c:0.5 -:1 a:0.5 e:0.5 g:2.5 -:0.5 e:0.5 e:0.5 e:1.5 d:0.5 -:1 a:0.5 b:0.5 g:2.5 g:0.5 a:0.5 g:0.5 a:0.5 f:1
+  e:1 e:1 c:0.5 f:1 e:0.5 d:0.5 d:0.5 c:0.5 c:0.5 c:0.5 c:0.5 f:1 e:1 e:1 c:0.5 f:1 e:0.5 d:0.5 d:1 d:0.5
+  d:0.5 d:1.5 c:0.5 -:1 a:0.5 e:0.5 g:2.5 -:0.5 e:0.5 e:0.5 e:1.5 d:0.5 -:1 a:0.5 b:0.5 g:2.5 -:4.5 a:0.5
+  e:0.5 g:3 -:4 a:0.5 b:0.5 g:2.5 -:4.5 a:0.5 e:0.5 g:2.5 -:2 e:2.5 f:0.5 e:0.5 d:3.5`)},
  {id:'primavera',lv:3,t:{pt:'A Primavera (Vivaldi)',en:'Spring (Vivaldi)'},n:tune('c:.5 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 f:.25 g:.25 f:.5 e:.5 d:2')},
  {id:'elise',lv:3,t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')},
 ];
@@ -54,7 +73,9 @@ const SCALES=[
   {id:'s6',t:{pt:'Pula-pula',en:'Jumping scale'},n:sc([72,76,74,77,76,79,77,81,79,83,81,84,83,81,79,77,76,74,72])},
   {id:'s7',t:{pt:'Surpresa',en:'Surprise'},rand:true,n:sc([79,81,83,84,86])}
  ];
-const LV={easy:SCALES,medium:SONGS.filter(L=>L.lv<3),hard:SONGS.filter(L=>L.lv===3)};
+// hide:1 keeps a song in the file but out of the lists, while it is still being worked on.
+const LIVE=SONGS.filter(L=>!L.hide);
+const LV={easy:SCALES,medium:LIVE.filter(L=>L.lv<3),hard:LIVE.filter(L=>L.lv===3)};
 const TIERS=['easy','medium','hard'];
 const doneIn=k=>LV[k].filter(L=>S.best[L.id]).length;          // a level counts as done once it has earned a star
 // Levels every tier starts with, before anything is earned.
