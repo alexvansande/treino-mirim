@@ -3,7 +3,7 @@
 /* ---------- words ---------- */
 const TX={pt:{
  ofIngrid:'da Ingrid',free:'Tocar livre',freeSub:'Toque qualquer nota e veja se está afinada',scales:'Escalas',scalesSub:'Suba, desça e pule de nota em nota',
- songs:'Músicas',songsSub:'Ode à Alegria',myPrizes:'Meus prêmios',rhythm:'Tocar no ritmo',slow:'Devagar',fast:'Rápido',
+ songs:'Músicas',songsSub:'Ode à Alegria, Bate o Sino, Für Elise e mais',myPrizes:'Meus prêmios',rhythm:'Tocar no ritmo',slow:'Devagar',fast:'Rápido',
  hintOrder:'Espante os passarinhos na ordem, sem pressa. Dormindo agarrado no fio = nota na linha. Acordado, em pé no fio = nota no espaço.',hintRhythm:'Espante cada passarinho quando ele chegar no círculo. Dormindo agarrado no fio = nota na linha. Acordado, em pé no fio = nota no espaço.',
  play:'Tocar!',listen:'Ouvir primeiro',again:'De novo',nextLv:'Próxima',menu:'Início',settings:'Ajustes',language:'Idioma',recType:'Tipo de flauta',
  baroque:'Barroca',german:'Germânica',recHelp:'Só muda o Fá. Olhe atrás da flauta: B = barroca, G = germânica.',tapKeys:'Mostrar botões de notas na tela',showNames:'Escrever o nome da nota nos passarinhos',tapWake:'Toque na tela para ligar o microfone',micTest:'Testar microfone',
@@ -17,12 +17,12 @@ const TX={pt:{
  resOrder:w=>w?`Notas trocadas: ${w}`:'Nenhuma nota trocada!',resRhythm:(h,n)=>`Você acertou ${h} de ${n} notas no ritmo.`,
  newPrize:n=>`Prêmio novo: ${n}!`,freeIdle:'Toque qualquer nota!',inTune:'Afinado!',flat:'Um pouco baixo. Sopre um pouquinho mais forte.',sharp:'Um pouco alto. Sopre mais suave.',
  freeSay:'Eu canto junto! Tente encontrar todas as notas.',foundAll:'Você encontrou todas as notas! +3 estrelas',
- noMic:'Não consegui ligar o microfone. Use os botões de notas.',soon:'Mais músicas em breve!',
+ noMic:'Não consegui ligar o microfone. Use os botões de notas.',soon:'Mais músicas em breve!',lvl:['fácil','médio','difícil'],
  pz:{bow:'Laço',flower:'Flor',hat:'Chapéu de festa',shades:'Óculos escuros',phones:'Fones',crown:'Coroa',egg1:'O ovo racha',egg2:'O ovo abre!',pet3:'Bichinho com asas'},
  surprise:'Surpresa'
 },en:{
  ofIngrid:"Ingrid's",free:'Free play',freeSub:"Play any note and see if it's in tune",scales:'Scales',scalesSub:'Go up, down and jump between notes',
- songs:'Songs',songsSub:'Ode to Joy',myPrizes:'My prizes',rhythm:'Play in rhythm',slow:'Slow',fast:'Fast',
+ songs:'Songs',songsSub:'Ode to Joy, Jingle Bells, Für Elise and more',myPrizes:'My prizes',rhythm:'Play in rhythm',slow:'Slow',fast:'Fast',
  hintOrder:'Shoo the birds in order, no rush. Asleep hugging the wire = note on a line. Awake, standing on the wire = note in a space.',hintRhythm:'Shoo each bird when it reaches the circle. Asleep hugging the wire = note on a line. Awake, standing on the wire = note in a space.',
  play:'Play!',listen:'Listen first',again:'Again',nextLv:'Next',menu:'Home',settings:'Settings',language:'Language',recType:'Recorder type',
  baroque:'Baroque',german:'German',recHelp:'Only changes F. Look at the back of the recorder: B = baroque, G = German.',tapKeys:'Show note buttons on screen',showNames:'Write the note name on the birds',tapWake:'Tap the screen to turn on the microphone',micTest:'Test microphone',
@@ -36,7 +36,7 @@ const TX={pt:{
  resOrder:w=>w?`Mixed-up notes: ${w}`:'No mixed-up notes!',resRhythm:(h,n)=>`You hit ${h} of ${n} notes in rhythm.`,
  newPrize:n=>`New prize: ${n}!`,freeIdle:'Play any note!',inTune:'In tune!',flat:'A little flat. Blow a tiny bit harder.',sharp:'A little sharp. Blow more gently.',
  freeSay:'I sing along! Try to find every note.',foundAll:'You found every note! +3 stars',
- noMic:"I couldn't turn on the microphone. Use the note buttons.",soon:'More songs coming soon!',
+ noMic:"I couldn't turn on the microphone. Use the note buttons.",soon:'More songs coming soon!',lvl:['easy','medium','hard'],
  pz:{bow:'Bow',flower:'Flower',hat:'Party hat',shades:'Sunglasses',phones:'Headphones',crown:'Crown',egg1:'The egg cracks',egg2:'The egg hatches!',pet3:'Pet with wings'},
  surprise:'Surprise'
 }};

@@ -4,13 +4,15 @@
 const N12={pt:['Dó','Dó♯','Ré','Mi♭','Mi','Fá','Fá♯','Sol','Sol♯','Lá','Si♭','Si'],en:['C','C♯','D','E♭','E','F','F♯','G','G♯','A','B♭','B']};
 const COL=['#ff5d73','#ff5d73','#ff9f43','#ff9f43','#ffd23f','#5fd38d','#5fd38d','#2ec4c6','#2ec4c6','#5b8def','#b77bff','#b77bff'];
 const pc=m=>((m%12)+12)%12, nm=m=>N12[S.lang][pc(m)], col=m=>COL[pc(m)];
-const ST=[0,.5,1,1.5,2,3,3.5,4,4.5,5,5.5,6];
+const ST=[0,0,1,2,2,3,3,4,4,5,6,6],ACC=['','♯','','♭','','','♯','','♯','','♭',''];   // black keys sit on their letter's line or space, with a ♯ or ♭ beside them
 const stepI=m=>ST[pc(m)]+7*(Math.floor(m/12)-6);          // staff step, low C of the recorder = 0
 const stepOf=m=>{const f=Math.floor(m);return stepI(f)+(stepI(f+1)-stepI(f))*(m-f)};
+// How to write one note of a song: staff step, name and accidental (sp = spell it as a sharp, e.g. Ré♯ not Mi♭)
+const spell=n=>n.sp?{s:stepI(n.m-1),name:nm(n.m-1)+'♯',acc:'♯'}:{s:stepI(n.m),name:nm(n.m),acc:ACC[pc(n.m)]};
 const NAT=[72,74,76,77,79,81,83,84,86];
 // fingering: [thumb,1,2,3,4,5,6,7]  1 closed, 0 open, .5 half
-const FING={72:[1,1,1,1,1,1,1,1],74:[1,1,1,1,1,1,1,0],76:[1,1,1,1,1,1,0,0],77:[1,1,1,1,1,0,1,1],78:[1,1,1,1,0,1,1,0],79:[1,1,1,1,0,0,0,0],
- 81:[1,1,1,0,0,0,0,0],82:[1,1,0,1,1,0,0,0],83:[1,1,0,0,0,0,0,0],84:[1,0,1,0,0,0,0,0],85:[0,1,1,0,0,0,0,0],86:[0,0,1,0,0,0,0,0],
+const FING={72:[1,1,1,1,1,1,1,1],74:[1,1,1,1,1,1,1,0],76:[1,1,1,1,1,1,0,0],77:[1,1,1,1,1,0,1,1],78:[1,1,1,1,0,1,1,0],80:[1,1,1,0,1,1,.5,0],79:[1,1,1,1,0,0,0,0],
+ 81:[1,1,1,0,0,0,0,0],82:[1,1,0,1,1,0,0,0],83:[1,1,0,0,0,0,0,0],84:[1,0,1,0,0,0,0,0],85:[0,1,1,0,0,0,0,0],86:[0,0,1,0,0,0,0,0],87:[0,0,1,1,1,1,1,0],
  88:[.5,1,1,1,1,1,0,0],89:[.5,1,1,1,1,0,1,0],91:[.5,1,1,1,0,0,0,0],93:[.5,1,1,0,0,0,0,0]};
 const fing=m=>(m===77&&S.german)?[1,1,1,1,1,0,0,0]:FING[m];
 
@@ -20,6 +22,25 @@ const ode1=[[B,1],[B,1],[C,1],[D,1],[D,1],[C,1],[B,1],[A,1],[Gn,1],[Gn,1],[A,1],
 const ode2=[[B,1],[B,1],[C,1],[D,1],[D,1],[C,1],[B,1],[A,1],[Gn,1],[Gn,1],[A,1],[B,1],[A,1.5],[Gn,.5],[Gn,2]];
 const ode3=[[A,1],[A,1],[B,1],[Gn,1],[A,1],[B,.5],[C,.5],[B,1],[Gn,1],[A,1],[B,.5],[C,.5],[B,1],[A,1],[Gn,1],[A,1],[d,2]];
 const sc=a=>a.map(m=>[m,1]);
+// Song notes are [pitch, beats] (add a third value 1 to spell a black-key note as a sharp instead of a flat).
+// Pitches are how the recorder sounds: written C (lowest note) = 72, D 74, E 76, F 77, G 79, A 81, B 83, high C 84, high D 86, high E 88.
+const tune=(str)=>str.trim().split(/\s+/).map(k=>{const [a,b]=k.split(':');const sp=a.endsWith('#');return sp?[TN[a.slice(0,-1)]+1,+b||1,1]:[TN[a],+b||1]});
+const TN={c:72,d:74,e:76,f:77,g:79,a:81,bb:82,b:83,C:84,D:86,E:88};
+const SONGS=[
+ {id:'buns',lv:1,t:{pt:'Pãezinhos Quentes',en:'Hot Cross Buns'},n:tune('b a g:2 b a g:2 g:.5 g:.5 g:.5 g:.5 a:.5 a:.5 a:.5 a:.5 b a g:2')},
+ {id:'mary',lv:1,t:{pt:'Maria Tinha um Carneirinho',en:'Mary Had a Little Lamb'},n:tune('b a g a b b b:2 a a a:2 b D D:2 b a g a b b b b a a b a g:4')},
+ {id:'luar',lv:1,t:{pt:'Ao Luar (Au Clair de la Lune)',en:'Au Clair de la Lune'},n:tune('g g g a b:2 a:2 g b a a g:4 g g g a b:2 a:2 g b a a g:4')},
+ {id:'ode1',lv:1,t:{pt:'Ode à Alegria: começo',en:'Ode to Joy: beginning'},n:ode1.concat(ode2)},
+ {id:'ode2',lv:2,t:{pt:'Ode à Alegria: meio',en:'Ode to Joy: middle'},n:ode3},
+ {id:'ode3',lv:2,t:{pt:'Ode à Alegria inteira',en:'Ode to Joy, whole song'},n:ode1.concat(ode2,ode3,ode2)},
+ {id:'sino',lv:2,t:{pt:'Bate o Sino (Jingle Bells)',en:'Jingle Bells'},n:tune('b b b:2 b b b:2 b D g:1.5 a:.5 b:4 C C C:1.5 C:.5 C b b b:.5 b:.5 b a a b a:2 D:2 b b b:2 b b b:2 b D g:1.5 a:.5 b:4 C C C:1.5 C:.5 C b b b:.5 b:.5 D D C a g:4')},
+ {id:'balao',lv:2,t:{pt:'Cai, Cai, Balão',en:'Cai, Cai, Balão (Brazil)'},n:tune('g g f e:2 g g f e:2 g:.5 a:.5 g:.5 f:.5 e d:2 d:.5 e:.5 f d:.5 e:.5 f d:.5 e:.5 f g:.5 a:.5 g:.5 f:.5 e:.5 d:.5 c:2')},
+ {id:'brilha',lv:2,t:{pt:'Brilha, Brilha, Estrelinha',en:'Twinkle, Twinkle, Little Star'},n:tune('c c g g a a g:2 f f e e d d c:2 g g f f e e d:2 g g f f e e d:2 c c g g a a g:2 f f e e d d c:2')},
+ {id:'parabens',lv:2,t:{pt:'Parabéns pra Você',en:'Happy Birthday'},n:tune('c:.75 c:.25 d c f e:2 c:.75 c:.25 d c g f:2 c:.75 c:.25 C a f e d bb:.75 bb:.25 a f g f:2')},
+ {id:'primavera',lv:3,t:{pt:'A Primavera (Vivaldi)',en:'Spring (Vivaldi)'},n:tune('c:.5 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 f:.25 g:.25 f:.5 e:.5 d:2')},
+ {id:'elise',lv:3,t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')}
+];
+
 const LV={
  scales:[
   {id:'s1',t:{pt:'Sol, Lá, Si',en:'G, A, B'},n:sc([79,81,83,81,79,81,83,83,81,81,79])},
@@ -30,11 +51,7 @@ const LV={
   {id:'s6',t:{pt:'Pula-pula',en:'Jumping scale'},n:sc([72,76,74,77,76,79,77,81,79,83,81,84,83,81,79,77,76,74,72])},
   {id:'s7',t:{pt:'Surpresa',en:'Surprise'},rand:true,n:sc([79,81,83,84,86])}
  ],
- songs:[
-  {id:'ode1',t:{pt:'Ode à Alegria: começo',en:'Ode to Joy: beginning'},n:ode1.concat(ode2)},
-  {id:'ode2',t:{pt:'Ode à Alegria: meio',en:'Ode to Joy: middle'},n:ode3},
-  {id:'ode3',t:{pt:'Ode à Alegria inteira',en:'Ode to Joy, whole song'},n:ode1.concat(ode2,ode3,ode2)}
- ]};
+ songs:SONGS};
 function surprise(){const pool=[79,81,83,84,86];let i=Math.floor(rnd()*5),o=[];for(let k=0;k<12;k++){o.push(pool[i]);i=Math.max(0,Math.min(4,i+pick([-2,-1,-1,1,1,2])))}return sc(o)}
 
 /* ---------- prizes ---------- */

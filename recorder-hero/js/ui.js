@@ -27,7 +27,7 @@ function refresh(){
  if(cur==='home')$('#homeSay').textContent=$('#homeSay').dataset.i?t('hello')[$('#homeSay').dataset.i]:t('hello')[0]}
 function renderList(){
  $('#listTitle').textContent=t(listKind);
- $('#levels').innerHTML=LV[listKind].map((L,i)=>`<button class="lv" data-i="${i}"><h3>${i+1}. ${L.t[S.lang]}</h3>
+ $('#levels').innerHTML=LV[listKind].map((L,i)=>`<button class="lv" data-i="${i}"><h3>${i+1}. ${L.t[S.lang]}</h3>${L.lv?`<small class="lvl l${L.lv}">${t('lvl')[L.lv-1]}</small>`:''}
   <div class="dots">${L.rand?'<b style="color:var(--grape);font-size:20px">? ? ?</b>':L.n.slice(0,24).map(n=>`<i style="background:${col(n[0])}"></i>`).join('')}</div>
   <div class="st">${starsHTML(S.best[L.id]||0)}</div></button>`).join('')+(listKind==='songs'?`<div class="soon">${t('soon')}</div>`:'')}
 function renderPrizes(){

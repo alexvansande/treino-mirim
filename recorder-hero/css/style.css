@@ -133,3 +133,5 @@ svg{display:block}
 .disc{position:relative}
 #fRing{position:absolute;inset:0;border-radius:50%;border:3px solid var(--grape);opacity:0;pointer-events:none}
 .freeBox{overflow:hidden}
+.lvl{font-weight:800;font-size:13px;border-radius:999px;padding:2px 10px;align-self:flex-start;color:#2a2356}
+.lvl.l1{background:#c9f3d6}.lvl.l2{background:#ffe9a8}.lvl.l3{background:#ffc9d9}
