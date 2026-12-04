@@ -30,16 +30,16 @@ const tune=(str)=>{const o=[];str.trim().split(/\s+/).forEach(k=>{const [a,b]=k.
  o.push(a.endsWith('#')?[TN[a.slice(0,-1)]+1,+b||1,1]:[TN[a],+b||1])});return o};
 const TN={c:72,d:74,e:76,f:77,g:79,a:81,bb:82,b:83,C:84,D:86,E:88};
 const SONGS=[
- {id:'buns',lv:1,t:{pt:'Pãezinhos Quentes',en:'Hot Cross Buns'},n:tune('b a g:2 b a g:2 g:.5 g:.5 g:.5 g:.5 a:.5 a:.5 a:.5 a:.5 b a g:2')},
- {id:'mary',lv:1,t:{pt:'Maria Tinha um Carneirinho',en:'Mary Had a Little Lamb'},n:tune('b a g a b b b:2 a a a:2 b D D:2 b a g a b b b b a a b a g:4')},
- {id:'luar',lv:1,t:{pt:'Ao Luar (Au Clair de la Lune)',en:'Au Clair de la Lune'},n:tune('g g g a b:2 a:2 g b a a g:4 g g g a b:2 a:2 g b a a g:4')},
- {id:'ode1',lv:1,t:{pt:'Ode à Alegria: começo',en:'Ode to Joy: beginning'},n:ode1.concat(ode2)},
- {id:'ode2',lv:2,t:{pt:'Ode à Alegria: meio',en:'Ode to Joy: middle'},n:ode3},
- {id:'ode3',lv:2,t:{pt:'Ode à Alegria inteira',en:'Ode to Joy, whole song'},n:ode1.concat(ode2,ode3,ode2)},
- {id:'sino',lv:2,t:{pt:'Bate o Sino (Jingle Bells)',en:'Jingle Bells'},n:tune('b b b:2 b b b:2 b D g:1.5 a:.5 b:4 C C C:1.5 C:.5 C b b b:.5 b:.5 b a a b a:2 D:2 b b b:2 b b b:2 b D g:1.5 a:.5 b:4 C C C:1.5 C:.5 C b b b:.5 b:.5 D D C a g:4')},
- {id:'balao',lv:2,t:{pt:'Cai, Cai, Balão',en:'Cai, Cai, Balão (Brazil)'},n:tune('g g f e:2 g g f e:2 g:.5 a:.5 g:.5 f:.5 e d:2 d:.5 e:.5 f d:.5 e:.5 f d:.5 e:.5 f g:.5 a:.5 g:.5 f:.5 e:.5 d:.5 c:2')},
- {id:'brilha',lv:2,t:{pt:'Brilha, Brilha, Estrelinha',en:'Twinkle, Twinkle, Little Star'},n:tune('c c g g a a g:2 f f e e d d c:2 g g f f e e d:2 g g f f e e d:2 c c g g a a g:2 f f e e d d c:2')},
- {id:'parabens',lv:2,t:{pt:'Parabéns pra Você',en:'Happy Birthday'},n:tune('c:.75 c:.25 d c f e:2 c:.75 c:.25 d c g f:2 c:.75 c:.25 C a f e d bb:.75 bb:.25 a f g f:2')},
+ {id:'buns',lv:1,band:'buns',t:{pt:'Pãezinhos Quentes',en:'Hot Cross Buns'},n:tune('b a g:2 b a g:2 g:.5 g:.5 g:.5 g:.5 a:.5 a:.5 a:.5 a:.5 b a g:2')},
+ {id:'mary',lv:1,band:'mary',t:{pt:'Maria Tinha um Carneirinho',en:'Mary Had a Little Lamb'},n:tune('b a g a b b b:2 a a a:2 b D D:2 b a g a b b b b a a b a g:4')},
+ {id:'luar',lv:1,band:'luar',t:{pt:'Ao Luar (Au Clair de la Lune)',en:'Au Clair de la Lune'},n:tune('g g g a b:2 a:2 g b a a g:4 g g g a b:2 a:2 g b a a g:4')},
+ {id:'ode1',lv:1,band:'ode1',t:{pt:'Ode à Alegria: começo',en:'Ode to Joy: beginning'},n:ode1.concat(ode2)},
+ {id:'ode2',lv:2,band:'ode2',t:{pt:'Ode à Alegria: meio',en:'Ode to Joy: middle'},n:ode3},
+ {id:'ode3',lv:2,band:'ode3',t:{pt:'Ode à Alegria inteira',en:'Ode to Joy, whole song'},n:ode1.concat(ode2,ode3,ode2)},
+ {id:'sino',lv:2,band:'sino',t:{pt:'Bate o Sino (Jingle Bells)',en:'Jingle Bells'},n:tune('b b b:2 b b b:2 b D g:1.5 a:.5 b:4 C C C:1.5 C:.5 C b b b:.5 b:.5 b a a b a:2 D:2 b b b:2 b b b:2 b D g:1.5 a:.5 b:4 C C C:1.5 C:.5 C b b b:.5 b:.5 D D C a g:4')},
+ {id:'balao',lv:2,band:'balao',t:{pt:'Cai, Cai, Balão',en:'Cai, Cai, Balão (Brazil)'},n:tune('g g f e:2 g g f e:2 g:.5 a:.5 g:.5 f:.5 e d:2 d:.5 e:.5 f d:.5 e:.5 f d:.5 e:.5 f g:.5 a:.5 g:.5 f:.5 e:.5 d:.5 c:2')},
+ {id:'brilha',lv:2,band:'brilha',t:{pt:'Brilha, Brilha, Estrelinha',en:'Twinkle, Twinkle, Little Star'},n:tune('c c g g a a g:2 f f e e d d c:2 g g f f e e d:2 g g f f e e d:2 c c g g a a g:2 f f e e d d c:2')},
+ {id:'parabens',lv:2,band:'parabens',t:{pt:'Parabéns pra Você',en:'Happy Birthday'},n:tune('c:.75 c:.25 d c f e:2 c:.75 c:.25 d c g f:2 c:.75 c:.25 C a f e d bb:.75 bb:.25 a f g f:2')},
  // STW: from a sheet in E major, moved to C major and folded into the recorder's easy octave,
  // so every note is a plain fingering and nothing needs a half-holed thumb. Two registers meet on F:
  // the verse rides high (F-C), the chorus answers underneath (C-F). Split in two so one part fits in
@@ -59,8 +59,18 @@ const SONGS=[
   e:1 e:1 c:0.5 f:1 e:0.5 d:0.5 d:0.5 c:0.5 c:0.5 c:0.5 c:0.5 f:1 e:1 e:1 c:0.5 f:1 e:0.5 d:0.5 d:1 d:0.5
   d:0.5 d:1.5 c:0.5 -:1 a:0.5 e:0.5 g:2.5 -:0.5 e:0.5 e:0.5 e:1.5 d:0.5 -:1 a:0.5 b:0.5 g:2.5 -:4.5 a:0.5
   e:0.5 g:3 -:4 a:0.5 b:0.5 g:2.5 -:4.5 a:0.5 e:0.5 g:2.5 -:2 e:2.5 f:0.5 e:0.5 d:3.5`)},
- {id:'primavera',lv:3,t:{pt:'A Primavera (Vivaldi)',en:'Spring (Vivaldi)'},n:tune('c:.5 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 f:.25 g:.25 f:.5 e:.5 d:2')},
- {id:'elise',lv:3,t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')},
+  // PXC, compassos 1 a 16, lidos da faixa "Flauta doce" do MIDI: a melodia mesmo, uma nota de cada
+  // vez. Mi menor, 2/4, do jeito que estava escrita — toda ela cai entre o Dó 5 e o Ré 6, sem precisar
+  // mudar de oitava, e só pede dois acidentes, Fá♯ e Si♭. A primeira nota entra no segundo tempo do
+  // compasso, por isso a banda começa um tempo antes dela.
+  {id:'pxc',lv:3,bpm:96,band:'pxc',t:{pt:'PXC',en:'PXC'},n:tune(`
+    e:0.25 d:0.5 c:0.25 e:2.75 -:0.25 e:0.25 d:0.5 c:0.25 e:2.75 -:0.25 g:0.25
+    f#:0.5 e:0.25 g:2.75 -:0.25 g:0.25 f#:0.5 e:0.25 b:2.25 -:0.75 b:0.25 bb:0.5
+    b:0.25 D:0.75 C:0.25 b:0.25 a:0.5 D:0.25 a:0.75 g:0.25 a:0.25 g:0.5 C:0.25
+    g:0.75 f:0.25 f:0.25 e:0.5 a:0.25 e:0.75 d:0.25 e:0.25 d:0.5 c:0.25 e:2.5
+    -:0.5 d:0.25 c:0.5 d:0.25 c:2`)},
+ {id:'primavera',lv:3,band:'primavera',t:{pt:'A Primavera (Vivaldi)',en:'Spring (Vivaldi)'},n:tune('c:.5 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 f:.25 g:.25 f:.5 e:.5 d:2')},
+ {id:'elise',lv:3,band:'elise',t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')},
 ];
 
 // Three tiers. Easy is always open; every two levels finished in a tier opens one more in the tier above.
