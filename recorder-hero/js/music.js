@@ -74,7 +74,7 @@ const SONGS=[
   // vez. Mi menor, 2/4, do jeito que estava escrita — toda ela cai entre o Dó 5 e o Ré 6, sem precisar
   // mudar de oitava, e só pede dois acidentes, Fá♯ e Si♭. A primeira nota entra no segundo tempo do
   // compasso, por isso a banda começa um tempo antes dela.
-  {id:'pxc',lv:3,bpm:96,band:'pxc',t:{pt:'PXC',en:'PXC'},n:tune(`
+  {id:'pxc',lv:3,bpm:96,band:'pxc',t:{pt:'Carinhoso',en:'Carinhoso'},n:tune(`
     e:0.25 d:0.5 c:0.25 e:2.75 -:0.25 e:0.25 d:0.5 c:0.25 e:2.75 -:0.25 g:0.25
     f#:0.5 e:0.25 g:2.75 -:0.25 g:0.25 f#:0.5 e:0.25 b:2.25 -:0.75 b:0.25 bb:0.5
     b:0.25 D:0.75 C:0.25 b:0.25 a:0.5 D:0.25 a:0.75 g:0.25 a:0.25 g:0.5 C:0.25
@@ -86,7 +86,7 @@ const SONGS=[
  // oitava -- todos na mesma figura, onde a dobra mantem o intervalo de seis semitons e nao cria
  // salto nenhum. A banda saiu da faixa de piano do proprio arquivo: Fa e Sol alternando de quatro
  // em quatro compassos, na sincope 3+3+2 que o piano toca.
- {id:'exp',lv:3,bpm:146,band:'exp',t:{pt:'EXP',en:'EXP'},n:tune(`
+ {id:'exp',lv:3,bpm:146,band:'exp',t:{pt:'Expectations',en:'Expectations'},n:tune(`
   a:1.5 b:0.5 a:1.5 b:0.5 a:0.5 b:0.5 a:0.5 b:0.5 a:1 g:1 E:1 D:1 C:1
   b:1 f:1 f:1 b:1 g:1.5 b:0.5 C:1.5 D:2 b:0.5 b:1 C:0.5 D:1.5 g:1.5
   b:0.5 C:1 D:1 g:1 E:1 D:1 C:1 b:1.5 b:0.5 C:1.5 D:2 b:1 C:0.5
@@ -105,7 +105,7 @@ const SONGS=[
  // La menor, um unico acidente em toda a musica, o Do# do compasso 8. A banda saiu da faixa de
  // piano: Lam Do Rem La/Do# nos primeiros 16 compassos, Do por quatro, depois Fa Do Rem Lam.
  // O baixo e o do piano, nota por nota, com a pulsacao de colcheias que ele toca.
- {id:'ormw',lv:3,bpm:140,band:'ormw',t:{pt:'ORMW',en:'ORMW'},n:tune(`
+ {id:'ormw',lv:3,bpm:140,band:'ormw',t:{pt:'My Way',en:'My Way'},n:tune(`
   E:2 a:2 E:2 a:2 D:2 a:2 C:2 a:2 E:2 a:2 E:2 a:2 D:2
   a:2 C#:3 e:0.5 e:0.5 C:0.5 C:0.5 C:0.5 C:0.5 C:0.5 b:0.5 b:0.5 b:0.5 b:0.5
   a:0.5 a:0.5 a:0.5 a:0.5 g:0.5 g:0.5 g:0.5 g:0.5 a:0.5 a:0.5 a:0.5 -:1.5 g:0.5
