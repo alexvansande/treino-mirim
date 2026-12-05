@@ -40,6 +40,17 @@ const SONGS=[
  {id:'balao',lv:2,band:'balao',t:{pt:'Cai, Cai, Balão',en:'Cai, Cai, Balão (Brazil)'},n:tune('g g f e:2 g g f e:2 g:.5 a:.5 g:.5 f:.5 e d:2 d:.5 e:.5 f d:.5 e:.5 f d:.5 e:.5 f g:.5 a:.5 g:.5 f:.5 e:.5 d:.5 c:2')},
  {id:'brilha',lv:2,band:'brilha',t:{pt:'Brilha, Brilha, Estrelinha',en:'Twinkle, Twinkle, Little Star'},n:tune('c c g g a a g:2 f f e e d d c:2 g g f f e e d:2 g g f f e e d:2 c c g g a a g:2 f f e e d d c:2')},
  {id:'parabens',lv:2,band:'parabens',t:{pt:'Parabéns pra Você',en:'Happy Birthday'},n:tune('c:.75 c:.25 d c f e:2 c:.75 c:.25 d c g f:2 c:.75 c:.25 C a f e d bb:.75 bb:.25 a f g f:2')},
+ // Quem Me Ensinou a Nadar: so Do, Re, Mi e Fa, quatro dedilhados e nenhum acidente. Facil de dedo
+ // e dificil de ar -- e justamente a regiao grave que pula de oitava quando se sopra forte, por isso
+ // ela esta no nivel medio e num andamento mais calmo. Duas vezes a pergunta, e a resposta repetida
+ // duas vezes. As alturas vieram de um metodo de flauta doce nivel 1; o ritmo da segunda metade foi
+ // medido na gravacao do Alex cantando, onde as duas repeticoes batem ataque por ataque: os dois
+ // "foi" valem o dobro das outras notas, e sao dois Do e dois Re, nao tres. A respiracao no fim de
+ // cada resposta tambem esta na gravacao.
+ {id:'nadar',lv:2,bpm:96,band:'nadar',t:{pt:'Quem Me Ensinou a Nadar',en:'Quem Me Ensinou a Nadar (Brazil)'},n:tune(`
+  c:.5 c:.5 d:.5 d:.5 e:.5 e:1.5 c:.5 c:.5 d:.5 d:.5 e:.5 e:1.5
+  f:1 f:1 e:.5 c:.5 c:.5 e:.5 e:.5 d:.5 d:.5 c:.5 c:1 -:1
+  f:1 f:1 e:.5 c:.5 c:.5 e:.5 e:.5 d:.5 d:.5 c:.5 c:1 -:1`)},
  // STW: from a sheet in E major, moved to C major and folded into the recorder's easy octave,
  // so every note is a plain fingering and nothing needs a half-holed thumb. Two registers meet on F:
  // the verse rides high (F-C), the chorus answers underneath (C-F). Split in two so one part fits in
@@ -69,6 +80,45 @@ const SONGS=[
     b:0.25 D:0.75 C:0.25 b:0.25 a:0.5 D:0.25 a:0.75 g:0.25 a:0.25 g:0.5 C:0.25
     g:0.75 f:0.25 f:0.25 e:0.5 a:0.25 e:0.75 d:0.25 e:0.25 d:0.5 c:0.25 e:2.5
     -:0.5 d:0.25 c:0.5 d:0.25 c:2`)},
+ // EXP: compassos 85 a 115 do arquivo, lidos da faixa "Flauta doce" -- melodia pura, uma nota por
+ // ataque. A peca inteira tem 603 notas e 198 s, longa demais; essa secao e a que cabe na flauta:
+ // Re5 a Mi6, nenhum acidente, e so cinco Si4 (um semitom abaixo do Do da flauta) que subiram uma
+ // oitava -- todos na mesma figura, onde a dobra mantem o intervalo de seis semitons e nao cria
+ // salto nenhum. A banda saiu da faixa de piano do proprio arquivo: Fa e Sol alternando de quatro
+ // em quatro compassos, na sincope 3+3+2 que o piano toca.
+ {id:'exp',lv:3,bpm:146,band:'exp',t:{pt:'EXP',en:'EXP'},n:tune(`
+  a:1.5 b:0.5 a:1.5 b:0.5 a:0.5 b:0.5 a:0.5 b:0.5 a:1 g:1 E:1 D:1 C:1
+  b:1 f:1 f:1 b:1 g:1.5 b:0.5 C:1.5 D:2 b:0.5 b:1 C:0.5 D:1.5 g:1.5
+  b:0.5 C:1 D:1 g:1 E:1 D:1 C:1 b:1.5 b:0.5 C:1.5 D:2 b:1 C:0.5
+  D:1 g:1.5 b:0.5 C:1 D:1 g:1 E:1 D:1 C:1 b:1 b:0.5 C:0.5 C:1
+  D:2 b:1 C:0.5 D:1 g:1 b:0.5 C:1 D:1 g:1 E:1 D:1 C:1 b:1
+  b:0.5 b:0.5 C:1.5 D:2 b:1 C:0.5 D:1 g:1 b:0.5 b:0.5 C:1 D:1 g:1
+  E:1 D:1 C:1 b:1 b:1 a:1 g:0.5 f:0.5 e:0.5 d:0.5 d:1 e:0.5 d:0.5
+  g:1 f:1.5 b:0.5 b:1 f:0.5 g:0.5 d:0.5 f:0.5 g:0.5 d:0.5 g:0.5 g:0.5 C:1
+  b:1 a:0.5 a:1 b:0.5 a:1.5 b:0.5 a:0.5 b:0.5 a:0.5 b:0.5 a:1 g:1 a:1.5
+  b:0.5 a:1.5 b:0.5 a:0.5 b:0.5 a:0.5 b:0.5 a:1 g:1 b:1 a:1 g:0.5 f:0.5
+  e:0.5 d:0.5 d:1 e:0.5 d:0.5 g:1 f:1.5 b:0.5 b:0.5 b:0.5 f:0.5 g:0.5 d:0.5
+  f:0.5`)},
+ // ORMW: a peca inteira, lida da faixa "Flauta doce" -- 147 notas, uma por ataque. No arquivo ela
+ // esta escrita do La3 ao Mi5, uma oitava abaixo da flauta, entao subi tudo 12 semitons: cai em La4
+ // a Mi6 e so dois La4 (os dois mais graves, um deles a ultima nota) precisaram de outra oitava.
+ // La menor, um unico acidente em toda a musica, o Do# do compasso 8. A banda saiu da faixa de
+ // piano: Lam Do Rem La/Do# nos primeiros 16 compassos, Do por quatro, depois Fa Do Rem Lam.
+ // O baixo e o do piano, nota por nota, com a pulsacao de colcheias que ele toca.
+ {id:'ormw',lv:3,bpm:140,band:'ormw',t:{pt:'ORMW',en:'ORMW'},n:tune(`
+  E:2 a:2 E:2 a:2 D:2 a:2 C:2 a:2 E:2 a:2 E:2 a:2 D:2
+  a:2 C#:3 e:0.5 e:0.5 C:0.5 C:0.5 C:0.5 C:0.5 C:0.5 b:0.5 b:0.5 b:0.5 b:0.5
+  a:0.5 a:0.5 a:0.5 a:0.5 g:0.5 g:0.5 g:0.5 g:0.5 a:0.5 a:0.5 a:0.5 -:1.5 g:0.5
+  g:0.5 a:0.5 a:0.5 a:0.5 -:1 e:0.5 e:0.5 C:0.5 C:0.5 C:0.5 C:0.5 C:1 b:0.5
+  b:0.5 b:1 a:1 a:1 g:0.5 g:0.5 g:0.5 a:0.5 a:0.5 a:0.5 -:2 g:0.5 a:0.5
+  a:0.5 a:0.5 -:1.5 f:0.5 e:1.5 f:0.5 e:1 e:0.5 f:0.5 e:1 f:1 e:1 e:0.5
+  f:0.5 e:1 f:1 e:1 e:0.5 f:0.5 e:1 f:1 e:0.5 f:0.5 e:0.5 f:0.5 -:1
+  a:1 b:1 C:1 f:2 e:2 -:1 d:1 d:1.5 d:1 d:1 c:0.5 e:1 c:0.5
+  a:0.5 -:1 a:1 b:1 C:1 f:2 e:2 d:0.5 e:0.5 d:0.5 c:0.5 d:1 -:1.5
+  e:0.5 d:0.5 c:0.5 e:1 e:1 -:1 a:1 b:1 C:1 D:2 C:2 -:0.5 C:0.5
+  D:1 D:0.5 C:0.5 a:0.5 C:0.5 D:0.5 C:0.5 D:0.5 C:0.5 E:0.5 a:0.5 -:2 a:1
+  b:1 C:1 f:2 e:2 d:0.5 e:0.5 d:0.5 c:0.5 d:1 -:1.5 e:0.5 d:0.5 c:0.5
+  e:1 e:1 a:4`)},
  {id:'primavera',lv:3,band:'primavera',t:{pt:'A Primavera (Vivaldi)',en:'Spring (Vivaldi)'},n:tune('c:.5 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 e:.5 e:.5 d:.25 c:.25 g:1.5 g:.25 f:.25 e:.5 f:.25 g:.25 f:.5 e:.5 d:2')},
  {id:'elise',lv:3,band:'elise',t:{pt:'Für Elise (Beethoven)',en:'Für Elise (Beethoven)'},n:tune('E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 g#:.5 b:.5 C:1.5 e:.5 E:.5 D#:.5 E:.5 D#:.5 E:.5 b:.5 D:.5 C:.5 a:1.5 c:.5 e:.5 a:.5 b:1.5 e:.5 C:.5 b:.5 a:2')},
 ];
