@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#2a2356;--grape:#7a5cff;--piu:220px;--piux:0px;--recw:100px;--rech:360px;--disp:"Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif}
+:root{--recx:8px;--recy:66px;--ink:#2a2356;--grape:#7a5cff;--piu:220px;--piux:0px;--recw:100px;--rech:360px;--disp:"Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;background:#8fd0ff;font-family:var(--disp);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -20,7 +20,12 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #4b35c4}
 .back{pointer-events:auto;text-decoration:none;color:var(--ink)}
 #combo{background:#ffd23f;visibility:hidden}
 #combo.pop{animation:pop .3s}
-.rec{position:fixed;left:8px;top:calc(66px + env(safe-area-inset-top));width:var(--recw);height:var(--rech);pointer-events:none;filter:drop-shadow(0 6px 0 #2a235622)}
+.rec{position:fixed;left:var(--recx);top:var(--recy);width:var(--recw);height:var(--rech);pointer-events:none}
+/* tall screen: Piu moves to the right corner and talks to his left */
+.tall .bubble{left:auto;right:calc(var(--piu)*.9);transform-origin:100% 100%;max-width:calc(100vw - var(--piu) - 4px)}
+.tall .bubble::before{left:auto;right:-10px;border:10px solid transparent;border-left-color:#fff;border-right:0}
+.tall .hint{right:auto;left:14px;font-size:13px}
+@media (max-width:520px){.title{display:none}}
 .bubble{position:fixed;left:calc(var(--piux) + var(--piu)*.9);bottom:calc(var(--piu)*.48 + env(safe-area-inset-bottom));background:#fff;border-radius:22px;padding:10px 18px;font-size:clamp(16px,2.4vw,22px);font-weight:800;max-width:min(360px,calc(100vw - var(--piux) - var(--piu) - 12px));box-shadow:0 5px 0 #0000001a;text-wrap:balance;transform-origin:0 100%}
 .bubble::before{content:"";position:absolute;left:-10px;bottom:16px;border:10px solid transparent;border-right-color:#fff;border-left:0}
 .bubble.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
@@ -32,7 +37,7 @@ button:active{transform:translateY(3px);box-shadow:0 2px 0 #4b35c4}
 </head>
 <body>
 <canvas id="c"></canvas>
-<div class="top"><a class="chip back" href="../" aria-label="Voltar">←</a><div class="chip">Recorder Hero 3D</div><div class="grow"></div><div class="chip" id="combo"></div><button id="auto"></button></div>
+<div class="top"><a class="chip back" href="../" aria-label="Voltar">←</a><div class="chip title">Recorder Hero 3D</div><div class="grow"></div><div class="chip" id="combo"></div><button id="auto"></button></div>
 <div class="rec" id="rec"></div>
 <div class="bubble" id="say"></div>
 <div class="hint" id="hint"></div>
@@ -268,7 +273,7 @@ function updatePiu(now){
  const h=now-P.hop,hop=h<.38?Math.sin(h/.38*Math.PI):0,talk=now-P.talk<1.1,dance=now<P.dance,f=Math.sin(now*3);
  const land=h>.38&&h<.55?(1-(h-.38)/.17)*.12:0;
  piu.root.position.y=hop*.42;
- piu.root.rotation.set(0,.42+Math.sin(now*.6)*.14,dance?Math.sin(now*11)*.2:Math.sin(now*1.1)*.05);
+ piu.root.rotation.set(0,(tall?-.42:.42)+Math.sin(now*.6)*.14,dance?Math.sin(now*11)*.2:Math.sin(now*1.1)*.05);
  piu.body.scale.set(1+f*.015+land,1-f*.02-land+hop*.06,1+f*.015+land);piu.body.position.y=-land*.9;
  const th=hop?1.5+Math.sin(now*34)*.7:dance?1.25+Math.sin(now*11)*.5:.25+f*.05+(talk?.2+Math.sin(now*17)*.15:0);pose(piu,th,th,0);
  const bl=(now*.27)%1;eyes(piu,true,bl<.04?.12:hop?1.15:1);
@@ -328,18 +333,20 @@ const mixer=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexSha
 const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),dof),post=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);post.add(quad);
 
 /* ---------- frame ---------- */
-let W=0,H=0,piuPx=220,piuX=0;
+let W=0,H=0,piuPx=220,piuX=0,tall=false;
 function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;
  camera.fov=Math.min(78,Math.max(40,2*Math.atan(Math.tan(Math.PI/6)/camera.aspect)*180/Math.PI));camera.updateProjectionMatrix();
  piuPx=Math.round(Math.max(130,Math.min(300,Math.min(W,H)*.36)));
- // the recorder stands on the left: beside Piu on a wide screen, above him on a tall one; the view slides right to make room
- const wide=W>H,recH=Math.round(wide?H-84:Math.min(H-84-piuPx,W*.24*548/150)),recW=Math.round(recH*150/548);piuX=wide?recW:0;
- const pr=renderer.getPixelRatio(),st=document.documentElement.style;st.setProperty('--piu',piuPx+'px');st.setProperty('--piux',piuX+'px');st.setProperty('--recw',recW+'px');st.setProperty('--rech',recH+'px');
- // slide the view so the clef clears the recorder and, on a tall screen, the staff starts below it
+ // Wide screen: recorder on the left, the clef beside it, Piu next. Tall screen: the recorder lies over the clef and Piu takes the right corner, so the sky is not wasted.
+ const wide=W>H,recH=Math.round(wide?H-84:Math.min(H*.5,W*.26*548/150)),recW=Math.round(recH*150/548);tall=!wide;piuX=wide?recW:W-piuPx;
+ document.body.classList.toggle('tall',tall);
  camera.clearViewOffset();camera.updateProjectionMatrix();camera.updateMatrixWorld();
- const sx=v=>(v.project(camera).x+1)/2*W, sy=v=>(1-v.project(camera).y)/2*H;
- const dx=(wide?recW+16:6)-sx(new THREE.Vector3(CLEF_X-CLEF_H*.2,Y0+2*GAP,0)), dy=wide?0:Math.max(0,66+recH+6-sy(new THREE.Vector3(0,Y0+4*GAP+.8,0)));
- camera.setViewOffset(W,H,-dx,-dy,W,H);
+ const sx=v=>(v.project(camera).x+1)/2*W, sy=v=>(1-v.project(camera).y)/2*H, mid=Y0+2*GAP;
+ const dx=(wide?recW+16:6)-sx(new THREE.Vector3(CLEF_X-CLEF_H*.2,mid,0));
+ camera.setViewOffset(W,H,-dx,0,W,H);
+ const recX=wide?8:Math.max(4,sx(new THREE.Vector3(CLEF_X,mid,0))-recW/2), recY=wide?66:Math.max(66,sy(new THREE.Vector3(CLEF_X,mid,0))-recH/2);
+ const pr=renderer.getPixelRatio(),st=document.documentElement.style;
+ for(const [k,v] of Object.entries({piu:piuPx,piux:piuX,recw:recW,rech:recH,recx:recX,recy:recY}))st.setProperty('--'+k,Math.round(v)+'px');
  rt.setSize(Math.round(W*pr),Math.round(H*pr));half.setSize(Math.round(W*pr/2),Math.round(H*pr/2));dof.uniforms.px.value.set(1/(W*pr),1/(H*pr));dof.uniforms.maxR.value=Math.max(2,H*.0055)*pr}
 addEventListener('resize',resize);resize();
 let last=clock();
