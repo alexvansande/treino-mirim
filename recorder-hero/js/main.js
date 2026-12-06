@@ -46,3 +46,5 @@ function diag(){const k=micStream&&micStream.getAudioTracks()[0];const v=(naviga
 fx.width=innerWidth*dpr;fx.height=innerHeight*dpr;
 $('#homeSay').dataset.i=Math.floor(rnd()*3);
 refresh();requestAnimationFrame(loop);
+// Easter egg: five quick taps on Piu at home open the 3D power line (poc3d/).
+{let n=0,last=0;$('#homeBird').addEventListener('click',()=>{const now=performance.now();n=now-last<600?n+1:1;last=now;hop($('#homeBird'));if(n>=5)location.href='poc3d/'})}

@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Recorder Hero 3D: birds on the wire (proof of concept)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2a2356;--grape:#7a5cff;--piu:220px;--piux:0px;--recw:100px;--rech:360px;--disp:"Baloo 2","Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#8fd0ff;font-family:var(--disp);color:var(--ink);user-select:none;-webkit-user-select:none;touch-action:manipulation}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.top{position:fixed;left:0;right:0;top:0;display:flex;gap:10px;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 16px 0;pointer-events:none}
+.chip{background:#ffffffd9;border-radius:999px;padding:6px 16px;font-weight:800;font-size:clamp(14px,2.6vw,18px);white-space:nowrap;box-shadow:0 4px 0 #0000001a}
+button{white-space:nowrap;font-size:clamp(14px,3.4vw,18px);padding:8px clamp(12px,3vw,20px)}
+.grow{flex:1}
+button{pointer-events:auto;font:800 18px var(--disp);color:#fff;background:var(--grape);border:0;border-radius:999px;padding:8px 20px;box-shadow:0 5px 0 #4b35c4;cursor:pointer}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #4b35c4}
+.back{pointer-events:auto;text-decoration:none;color:var(--ink)}
+#combo{background:#ffd23f;visibility:hidden}
+#combo.pop{animation:pop .3s}
+.rec{position:fixed;left:8px;top:calc(66px + env(safe-area-inset-top));width:var(--recw);height:var(--rech);pointer-events:none;filter:drop-shadow(0 6px 0 #2a235622)}
+.bubble{position:fixed;left:calc(var(--piux) + var(--piu)*.9);bottom:calc(var(--piu)*.48 + env(safe-area-inset-bottom));background:#fff;border-radius:22px;padding:10px 18px;font-size:clamp(16px,2.4vw,22px);font-weight:800;max-width:min(360px,calc(100vw - var(--piux) - var(--piu) - 12px));box-shadow:0 5px 0 #0000001a;text-wrap:balance;transform-origin:0 100%}
+.bubble::before{content:"";position:absolute;left:-10px;bottom:16px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.bubble.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{0%{transform:scale(.6)}100%{transform:scale(1)}}
+.hint{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));font-size:15px;font-weight:800;color:#ffffffe6;text-shadow:0 2px 0 #2a235640}
+#err{position:fixed;inset:auto 0 45% 0;text-align:center;font-size:20px;font-weight:800;display:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top"><a class="chip back" href="../" aria-label="Voltar">←</a><div class="chip">Recorder Hero 3D</div><div class="grow"></div><div class="chip" id="combo"></div><button id="auto"></button></div>
+<div class="rec" id="rec"></div>
+<div class="bubble" id="say"></div>
+<div class="hint" id="hint"></div>
+<div id="err"></div>
+<script src="../js/state.js"></script>
+<script src="../js/music.js"></script>
+<script src="../js/art.js"></script>
+<script type="module">
+// Proof of concept: the Recorder Hero staff as a real power line in 3D.
+// Birds on a line sleep hugging the wire, birds in a space stand awake on the wire below; Piu coaches from his post.
+// Notes, colours, fingerings and the recorder drawing come from the game's own js/ (state, music, art).
+import * as THREE from 'three';
+
+/* ---------- words ---------- */
+const PT=S.lang==='pt';
+const T=PT?{
+ tips:['Toque na tela ou aperte espaço para o passarinho voar!','Sopre suave, como quem embaça um vidro.','Tampe bem os furos com a polpa dos dedos.'],thumb:'polegar',left:'mão esquerda',right:'mão direita',
+ praise:['Isso!','Uau!','Lindo!','Arrasou!','Incrível!','Que som bonito!'],combo:n=>`${n} seguidas`,auto:'▶ Tocar sozinho',stop:'■ Parar',hint:'espaço / toque = espantar o passarinho',autoSay:'Olha só, eu toco para você!'
+}:{
+ tips:['Tap the screen or press space to make the bird fly!','Blow gently, like fogging up a window.','Cover the holes with the soft pads of your fingers.'],thumb:'thumb',left:'left hand',right:'right hand',
+ praise:['Yes!','Wow!','Lovely!','Nailed it!','Amazing!','Beautiful sound!'],combo:n=>`${n} in a row`,auto:'▶ Play it for me',stop:'■ Stop',hint:'space / tap = shoo the bird',autoSay:'Watch this, I will play it for you!'
+};
+const $=s=>document.querySelector(s), pick=a=>a[Math.random()*a.length|0], rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- the song: an endless Ode to Joy on G A B C D ---------- */
+const SONG=[[B,1],[B,1],[C,1],[D,1],[D,1],[C,1],[B,1],[A,1],[Gn,1],[Gn,1],[A,1],[B,1],[B,1.5],[A,.5],[A,2],
+            [B,1],[B,1],[C,1],[D,1],[D,1],[C,1],[B,1],[A,1],[Gn,1],[Gn,1],[A,1],[B,1],[A,1.5],[Gn,.5],[Gn,2]];
+const note=i=>{const n=SONG[i%SONG.length];return {m:n[0],d:n[1],s:stepI(n[0])}};   // staff step: 2 = bottom line, odd = a space
+const BEAT=.52;
+const G={idx:0,scroll:0,combo:0,auto:false,nextAt:0,lastTap:0};
+
+/* ---------- renderer, scenes ---------- */
+let renderer;
+try{renderer=new THREE.WebGLRenderer({canvas:$('#c'),antialias:false})}
+catch(e){$('#err').style.display='block';$('#err').textContent='WebGL is not available here.';throw e}
+renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.autoClear=false;
+const HORIZON=0xd6f1ff, INK=0x2a2356;
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(HORIZON,38,170);
+const camera=new THREE.PerspectiveCamera(40,1,.1,900);camera.position.set(-1.5,2.6,9.5);camera.lookAt(3.5,4.2,0);
+const hud=new THREE.Scene(), hudCam=new THREE.PerspectiveCamera(30,1,.1,900);hudCam.position.set(0,.25,7.4);hudCam.lookAt(0,-.15,0);
+for(const s of[scene,hud]){s.add(new THREE.HemisphereLight(0xffffff,0xb9c8ff,1.5));const d=new THREE.DirectionalLight(0xfff4d6,2.3);d.position.set(4,7,6);s.add(d)}
+
+/* ---------- materials ---------- */
+const ramp=new THREE.DataTexture(new Uint8Array([150,205,255]),3,1,THREE.RedFormat);ramp.minFilter=ramp.magFilter=THREE.NearestFilter;ramp.needsUpdate=true;
+const mats={},toon=c=>mats[c]||(mats[c]=new THREE.MeshToonMaterial({color:c,gradientMap:ramp}));
+const flat=c=>mats['f'+c]||(mats['f'+c]=new THREE.MeshBasicMaterial({color:c}));
+const inkShell=new THREE.MeshBasicMaterial({color:INK,side:THREE.BackSide});
+const mix=(a,b,k)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),k).getHexString();
+const SPH=new THREE.SphereGeometry(1,28,20), SPH_LO=new THREE.SphereGeometry(1,14,10);
+function part(parent,geo,mat,p,s,outline){
+ const m=new THREE.Mesh(geo,mat);m.position.set(p[0],p[1],p[2]);m.scale.set(s[0],s[1],s[2]);parent.add(m);
+ if(outline){const o=new THREE.Mesh(geo,inkShell);o.scale.set(1+outline/s[0],1+outline/s[1],1+outline/s[2]);m.add(o)}
+ return m}
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const glyph=(ch,col)=>canvasTex(96,96,c=>{c.font='800 84px "Baloo 2","Arial Rounded MT Bold",system-ui';c.textAlign='center';c.textBaseline='middle';c.lineJoin='round';c.lineWidth=12;c.strokeStyle='#fff';c.strokeText(ch,48,52);c.fillStyle=col;c.fillText(ch,48,52)});
+const zTex=glyph('z','#2a2356'), bangTex=glyph('!','#ff5d73');
+const puffTex=canvasTex(64,64,c=>{const g=c.createRadialGradient(32,32,4,32,32,30);g.addColorStop(0,'#fff');g.addColorStop(.7,'#ffffffcc');g.addColorStop(1,'#fff0');c.fillStyle=g;c.fillRect(0,0,64,64)});
+
+/* ---------- a bird ---------- */
+const GEO={
+ beak:new THREE.ConeGeometry(.17,.36,16).rotateX(Math.PI/2),
+ lid:new THREE.TorusGeometry(.15,.035,6,14,Math.PI*.8).rotateZ(-Math.PI*.9),
+ leg:new THREE.CylinderGeometry(.045,.045,1,8).translate(0,-.5,0)};
+function makeBird(pal,legLen){
+ const root=new THREE.Group(), body=new THREE.Group();root.add(body);
+ const b={root,body,wings:[],legs:[],pal};
+ // legs first, so the body covers the hips
+ b.legG=new THREE.Group();body.add(b.legG);
+ for(const g of[-1,1]){const l=new THREE.Group();l.position.set(g*.34,-.7,0);b.legG.add(l);
+  part(l,GEO.leg,toon('#f08a24'),[0,0,0],[1,legLen,1]);part(l,SPH_LO,toon('#f08a24'),[0,-legLen,.1],[.13,.05,.2]);b.legs.push(l)}
+ part(body,SPH,toon(pal.body),[0,0,0],[1.08,.92,.95],.055);
+ part(body,SPH,toon(pal.belly),[0,-.3,.42],[.7,.56,.6]);
+ part(body,SPH_LO,toon(pal.wing),[0,-.22,-.9],[.24,.13,.42],.045).rotation.x=.5;                       // tail
+ for(const [x,y,r,h] of[[-.15,.93,.45,.26],[.02,1,0,.34],[.19,.92,-.5,.26]])part(body,SPH_LO,toon(pal.wing),[x,y,0],[.1,h,.1],.04).rotation.z=r;   // tuft
+ for(const g of[-1,1]){const w=new THREE.Group();w.position.set(g*.98,.1,0);body.add(w);part(w,SPH,toon(pal.wing),[0,-.42,0],[.14,.5,.36],.05);b.wings.push(w);
+  const ch=part(body,SPH_LO,flat('#ff9db8'),[g*.67,.0,.745],[.15,.15,.04]);ch.lookAt(g*1.4,.1,1.9)}
+ b.open=new THREE.Group();b.shut=new THREE.Group();body.add(b.open,b.shut);
+ for(const g of[-1,1]){
+  part(b.open,SPH_LO,flat(INK),[g*.36,.3,.83],[.17,.17,.09]);part(b.open,SPH_LO,flat(0xffffff),[g*.36+.06,.36,.91],[.065,.065,.04]);
+  part(b.shut,GEO.lid,flat(INK),[g*.36,.33,.86],[1,1,1])}
+ b.beak=part(body,GEO.beak,toon('#f08a24'),[0,.08,.92],[1,.8,1]);
+ return b}
+// th: how far each wing is lifted (0 = hanging, PI/2 = straight out); fwd swings them forward to hug the wire
+function pose(b,thL,thR,fwd){b.wings[0].rotation.set(fwd,0,-thL);b.wings[1].rotation.set(fwd,0,thR)}
+function eyes(b,open,k=1){b.open.visible=open;b.shut.visible=!open;b.open.scale.set(1,k,1);b.open.position.y=.3*(1-k)}
+
+/* ---------- the world: sky, sun, clouds, hills ---------- */
+const sky=new THREE.Mesh(new THREE.SphereGeometry(600,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,
+ uniforms:{top:{value:new THREE.Color(0x2f8df0)},mid:{value:new THREE.Color(0x7cc8ff)},hor:{value:new THREE.Color(HORIZON)}},
+ vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:'uniform vec3 top,mid,hor;varying vec3 d;void main(){float h=max(normalize(d).y,0.);vec3 c=mix(hor,mid,smoothstep(0.,.22,h));c=mix(c,top,smoothstep(.15,.75,h));gl_FragColor=vec4(c,1.);}'}));
+scene.add(sky);
+const sun=new THREE.Sprite(new THREE.SpriteMaterial({fog:false,depthWrite:false,transparent:true,map:canvasTex(256,256,c=>{const g=c.createRadialGradient(128,128,0,128,128,128);
+ g.addColorStop(0,'#fffdf0');g.addColorStop(.16,'#fff6c2');g.addColorStop(.2,'#ffec9a99');g.addColorStop(.5,'#fff3b033');g.addColorStop(1,'#fff3b000');c.fillStyle=g;c.fillRect(0,0,256,256)})}));
+sun.position.set(98,50,-82);sun.scale.setScalar(64);scene.add(sun);
+
+const scenery=[];   // things that slide past as the line scrolls, and wrap around out of sight
+const wrap=(v,a,b)=>((v-a)%(b-a)+(b-a))%(b-a)+a;
+function place(o,u,min,max,drift=0){scene.add(o);scenery.push({o,u,min,max,drift})}
+const cloudMat=new THREE.MeshToonMaterial({color:0xffffff,gradientMap:ramp,fog:false});
+for(let i=0;i<13;i++){const c=new THREE.Group(),n=4+(Math.random()*4|0);let x=0;
+ for(let j=0;j<n;j++){const r=rnd(1.6,3.2)*(1-Math.abs(j-(n-1)/2)/n);const m=new THREE.Mesh(SPH_LO,cloudMat);m.position.set(x,r*.55,rnd(-.8,.8));m.scale.set(r*1.25,r,r);c.add(m);x+=r*1.25}
+ const z=rnd(-150,-35);c.position.set(0,rnd(10,22)+(-z)*.16,z);c.scale.setScalar(1+(-z)/70);place(c,rnd(-200,330),-200,330,-rnd(.5,1.4))}
+const GROUND=-3;
+const ground=new THREE.Mesh(new THREE.CircleGeometry(500,40).rotateX(-Math.PI/2),toon('#8fdc7f'));ground.position.y=GROUND;scene.add(ground);
+for(let i=0;i<20;i++){const z=rnd(-150,-40),h=new THREE.Mesh(SPH,toon(pick(['#7ed67a','#6fcb72','#93e08a','#62c070'])));
+ h.scale.set(rnd(16,34),rnd(4,10),rnd(10,20));h.position.set(0,GROUND-1,z);place(h,rnd(-160,300),-160,300)}
+for(let i=0;i<46;i++){const t=new THREE.Group(),h=rnd(2.4,4.6),z=rnd(-70,-12),pine=Math.random()<.4,leaf=toon(pick(['#3fae6a','#4fbf70','#35a070']));
+ part(t,GEO.leg,toon('#9a7653'),[0,h*.5,0],[4,h*.5,4]);
+ if(pine){const c=new THREE.Mesh(new THREE.ConeGeometry(h*.34,h*.9,10),leaf);c.position.y=h*.8;t.add(c)}
+ else{part(t,SPH_LO,leaf,[0,h*.82,0],[h*.4,h*.42,h*.4]);part(t,SPH_LO,leaf,[h*.22,h*.6,.2],[h*.26,h*.26,h*.26])}
+ t.position.set(0,GROUND,z);place(t,rnd(-90,200),-90,200)}
+
+/* ---------- the power line: five wires that sag between poles and twang when a bird leaves ---------- */
+const GAP=.9, Y0=2.2, SPAN=11, SAG=.32, SP=2.05, R=GAP*.41, LEG=(GAP/2)/R-.7;
+const WX0=-16, WX1=176, NSEG=300, RING=5, WR=.028;
+const twangs=[];
+function wireY(k,x,now){
+ const u=x+scrollX,f=u/SPAN-Math.floor(u/SPAN),e=2*f-1;let y=Y0+k*GAP-SAG*(1-e*e);
+ for(const t of twangs)if(t.k===k){const a=now-t.t,d=(u-t.u)/2.4;y+=t.amp*Math.exp(-3.6*a)*Math.sin(24*a)*Math.exp(-d*d)}
+ return y}
+let scrollX=0;
+const wires=[];
+for(let k=0;k<5;k++){const pos=new Float32Array((NSEG+1)*RING*3),nor=new Float32Array(pos.length),idx=[];
+ for(let i=0;i<=NSEG;i++)for(let j=0;j<RING;j++){const a=j/RING*Math.PI*2,o=(i*RING+j)*3;pos[o]=WX0+(WX1-WX0)*i/NSEG;pos[o+2]=Math.sin(a)*WR;nor[o+1]=Math.cos(a);nor[o+2]=Math.sin(a);
+  if(i<NSEG){const p=i*RING+j,q=i*RING+(j+1)%RING;idx.push(p,p+RING,q,q,p+RING,q+RING)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('normal',new THREE.BufferAttribute(nor,3));g.setIndex(idx);
+ const m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:0x3a3368}));m.frustumCulled=false;scene.add(m);wires.push(m)}
+function updateWires(now){
+ for(let k=0;k<5;k++){const p=wires[k].geometry.attributes.position,a=p.array;
+  for(let i=0;i<=NSEG;i++){const x=WX0+(WX1-WX0)*i/NSEG,y=wireY(k,x,now);for(let j=0;j<RING;j++)a[(i*RING+j)*3+1]=y+Math.cos(j/RING*Math.PI*2)*WR}
+  p.needsUpdate=true}}
+const POLE_Z=-.75, NPOLE=17;
+for(let n=0;n<NPOLE;n++){const p=new THREE.Group(),top=Y0+4*GAP+.75,wood=toon('#9a7653');
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.15,.2,16,10),wood);post.position.set(0,top-8,POLE_Z);p.add(post);
+ const cap=new THREE.Mesh(new THREE.ConeGeometry(.2,.2,10),toon('#7d5d40'));cap.position.set(0,top+.1,POLE_Z);p.add(cap);
+ for(let k=0;k<5;k++){const y=Y0+k*GAP;
+  const arm=new THREE.Mesh(new THREE.BoxGeometry(.11,.11,.9),wood);arm.position.set(0,y-.16,POLE_Z/2+.05);p.add(arm);
+  const ins=new THREE.Mesh(new THREE.CylinderGeometry(.07,.09,.2,10),toon('#e9f2ff'));ins.position.set(0,y-.07,0);p.add(ins)}
+ place(p,n*SPAN,-2*SPAN,(NPOLE-2)*SPAN)}
+
+/* ---------- the clef, standing on the staff where the line reaches us ---------- */
+const CLEF_X=-1.65, CLEF_H=5.2*GAP;
+const clef=new THREE.Mesh(new THREE.PlaneGeometry(CLEF_H*.5*512/480,CLEF_H*512/480),new THREE.MeshBasicMaterial({transparent:true,alphaTest:.35,fog:false,map:canvasTex(256,512,c=>{
+ const ch='\u{1D11E}';c.font='400px "Apple Symbols","Noto Music","Segoe UI Symbol",serif';const m=c.measureText(ch),l=m.actualBoundingBoxLeft,r=m.actualBoundingBoxRight,as=m.actualBoundingBoxAscent,de=m.actualBoundingBoxDescent;
+ const k=Math.min(480/(as+de),240/(l+r));c.translate(128,256);c.scale(k,k);c.fillStyle='#2a2356';c.fillText(ch,-(r-l)/2,(as-de)/2)})}));
+clef.position.set(CLEF_X,0,.04);scene.add(clef);
+
+/* ---------- note birds ---------- */
+const AHEAD=26, birds=new Map(), flying=[];
+const palOf=m=>{const c=col(m);return {body:c,wing:mix(c,'#2a2356',.2),belly:mix(c,'#ffffff',.78)}};
+function spawn(i,now){
+ const n=note(i),b=makeBird(palOf(n.m),LEG);Object.assign(b,n,{i,awake:n.s%2===1,k:Math.floor(n.s/2)-1,born:now,ph:i*2.1});
+ b.root.scale.setScalar(.001);b.legG.visible=b.awake;eyes(b,b.awake);
+ if(!b.awake){b.z=new THREE.Sprite(new THREE.SpriteMaterial({map:zTex,transparent:true,alphaTest:.12}));b.root.add(b.z)}
+ scene.add(b.root);return b}
+function sitBird(b,now,dt){
+ const x=b.i*SP-scrollX,cur=b.i===G.idx,grow=Math.min(1,(now-b.born)/.35),f=Math.sin(now*6+b.ph);
+ const y=wireY(b.k,x,now)+(b.awake?GAP/2:0);
+ b.root.scale.setScalar(R*(grow*(2-grow))*(cur?1+.05*Math.sin(now*6):1));
+ const face=Math.atan2(camera.position.x-x,camera.position.z)*.55;
+ if(b.awake){
+  // standing on the wire: bobbing, glancing about, fidgeting with its wings, a little hop now and then
+  const hopT=(now*.45+b.ph*.37)%1, hop=hopT<.12?Math.sin(hopT/.12*Math.PI)*.12:0;
+  b.root.position.set(x,y+hop*R*2,0);b.root.rotation.set(0,face+Math.sin(now*.9+b.ph)*.35,Math.sin(now*1.7+b.ph)*.06);
+  b.body.position.y=Math.abs(f)*.05;b.body.scale.set(1+f*.02,1-f*.02,1);
+  const th=.28+f*.1+(hop?1:0)+(cur?.25+.25*Math.sin(now*14):0);pose(b,th,th,0);
+  const bl=(now*.31+b.ph*.17)%1;eyes(b,true,bl<.035?.12:1);
+ }else{
+  // asleep: hugging the wire that runs through it, breathing slowly, drifting z
+  const br=Math.sin(now*2+b.ph);
+  b.root.position.set(x,y,0);b.root.rotation.set(.12,face,Math.sin(now*1.3+b.ph)*.07);
+  b.body.position.y=0;b.body.scale.set(1+br*.025,1-br*.03,1+br*.025);pose(b,.5,.5,-.95);
+  const z=(now*.7+b.ph*.37)%1;b.z.position.set(1.05+z*.5,1.15+z*.9,.6);b.z.scale.setScalar(.35+z*.35);b.z.material.opacity=Math.min(1,z*5)*(1-z);
+ }}
+function flyBird(b,now){
+ const a=now-b.t0,p=b.p0;
+ if(a<.17){   // startled: a sleeper's eyes pop open, everyone squashes down for the jump
+  const k=a/.17;b.body.scale.set(1+.28*k,1-.32*k,1+.28*k);b.body.position.y=-.3*k;eyes(b,true,1.45);b.open.scale.x=1.45;pose(b,.2+k*.8,.2+k*.8,0);
+  b.root.position.set(p.x+Math.sin(a*90)*.02,p.y,p.z);return true}
+ const t=a-.17;
+ if(!b.gone){b.gone=true;b.legG.visible=true;if(b.z)b.z.visible=false;if(b.bang)b.bang.visible=false;
+  twangs.push({k:b.k,u:p.x+scrollX,t:now,amp:.26});burstFeathers(b,p,now);chirp()}
+ const st=Math.max(0,1-t*3.5);b.body.scale.set(1-.22*st,1+.34*st,1-.22*st);b.body.position.y=0;
+ // up and away toward the camera, zig-zagging, with one clumsy somersault on the way
+ const x=p.x+1.1*t+2.4*t*t+Math.sin(t*9)*.38, y=p.y+4.4*t+1.4*t*t+Math.sin(t*13)*.16, z=p.z+1.4*t+2.6*t*t;
+ b.root.position.set(x,y,z);
+ const flip=Math.min(1,t/.75),e=flip*flip*(3-2*flip);
+ b.root.rotation.set(-.35,.6*Math.min(1,t*4),Math.sin(t*11)*.4-Math.PI*2*e);
+ const w=now*40;pose(b,1.45+Math.sin(w)*.95,1.45+Math.sin(w+.9)*.95,0);
+ b.legs[0].rotation.x=Math.sin(now*26)*.9;b.legs[1].rotation.x=Math.sin(now*26+Math.PI)*.9;
+ eyes(b,true,1.2);
+ if(t<.75&&now-b.shed>.085){b.shed=now;feather(b.pal,x,y,z,rnd(-1,1),rnd(-.5,.8),rnd(-1,1),now)}
+ return t<1.7}
+
+/* ---------- feathers and puffs ---------- */
+const fShape=new THREE.Shape();fShape.moveTo(0,-.5);fShape.bezierCurveTo(.3,-.2,.28,.3,0,.5);fShape.bezierCurveTo(-.28,.3,-.3,-.2,0,-.5);
+const fGeo=new THREE.ShapeGeometry(fShape,8), quill=new THREE.BoxGeometry(.035,1.1,.01);
+const feathers=[], fPool=[], puffs=[];
+function feather(pal,x,y,z,vx,vy,vz,now){
+ let f=fPool.pop();
+ if(!f){f={g:new THREE.Group(),m:new THREE.MeshBasicMaterial({side:THREE.DoubleSide,transparent:true}),q:new THREE.MeshBasicMaterial({transparent:true})};
+  f.g.add(new THREE.Mesh(fGeo,f.m));const q=new THREE.Mesh(quill,f.q);q.position.y=-.06;f.g.add(q);scene.add(f.g)}
+ f.m.color.set(Math.random()<.3?pal.belly:Math.random()<.5?pal.body:pal.wing);f.q.color.set(pal.wing).multiplyScalar(.75);
+ Object.assign(f,{u:x+scrollX,y,z,vx,vy,vz,t0:now,life:rnd(2.2,3.6),ph:rnd(0,7),sw:rnd(2.6,4.2),spin:rnd(-9,9),sc:rnd(.3,.5)});
+ f.g.visible=true;f.g.rotation.set(rnd(0,6),rnd(0,6),rnd(0,6));feathers.push(f)}
+function burstFeathers(b,p,now){
+ for(let i=0;i<13;i++){const a=rnd(0,Math.PI*2),s=rnd(2.2,5.6);feather(b.pal,p.x+rnd(-.2,.2),p.y+rnd(-.1,.2),p.z+rnd(0,.3),Math.cos(a)*s,rnd(1,4.6),Math.sin(a)*s*.6+.6,now)}
+ for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:puffTex,transparent:true,depthWrite:false})),a=i/7*Math.PI*2;
+  scene.add(s);puffs.push({s,u:p.x+scrollX,y:p.y,z:p.z+.3,dx:Math.cos(a),dy:Math.sin(a)*.7,t0:now})}}
+function updateFx(now,dt){
+ for(let i=feathers.length-1;i>=0;i--){const f=feathers[i],a=now-f.t0;
+  if(a>f.life){f.g.visible=false;fPool.push(f);feathers.splice(i,1);continue}
+  const drag=Math.exp(-2.3*dt);f.vx*=drag;f.vz*=drag;f.vy=f.vy*drag-1.05*dt;f.spin*=Math.exp(-1.6*dt);
+  const sway=Math.sin(f.ph+a*f.sw),settle=Math.min(1,a*1.4);   // once the burst is spent it rocks down like a leaf
+  f.u+=(f.vx+sway*.75*settle)*dt;f.y+=(f.vy+Math.abs(Math.cos(f.ph+a*f.sw))*.28*settle)*dt;f.z+=f.vz*dt;
+  f.g.position.set(f.u-scrollX,f.y,f.z);f.g.rotation.z=sway*.9*settle+f.spin*a*(1-settle);f.g.rotation.x+=f.spin*dt+dt*.6;f.g.rotation.y+=dt*1.3;
+  f.g.scale.setScalar(f.sc);f.m.opacity=f.q.opacity=Math.min(1,(f.life-a)/.6)}
+ for(let i=puffs.length-1;i>=0;i--){const p=puffs[i],a=(now-p.t0)/.5;
+  if(a>1){scene.remove(p.s);p.s.material.dispose();puffs.splice(i,1);continue}
+  const e=1-(1-a)*(1-a);p.s.position.set(p.u-scrollX+p.dx*e*.8,p.y+p.dy*e*.8,p.z);p.s.scale.setScalar(.25+e*.5);p.s.material.opacity=(1-a)*(1-a)*.85}}
+
+/* ---------- the dashed ring around the bird to play next ---------- */
+const ring=new THREE.Group(),ringSpin=new THREE.Group();ring.add(ringSpin);scene.add(ring);
+for(let i=0;i<10;i++){const d=new THREE.Mesh(new THREE.TorusGeometry(R*1.5,.028,6,8,.36),new THREE.MeshBasicMaterial({color:0x7a5cff,fog:false}));d.rotation.z=i/10*Math.PI*2;ringSpin.add(d)}
+
+/* ---------- Piu, the coach, on his post in the corner ---------- */
+const piu=makeBird({body:'#ffd23f',wing:'#ffb21e',belly:'#fff4bf'},.5);hud.add(piu.root);piu.legG.visible=true;
+{const post=new THREE.Mesh(new THREE.CylinderGeometry(.62,.7,4,20),toon('#9a7653'));post.position.y=-1.2-2;hud.add(post);
+ const cap=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.14,20),toon('#b58c63'));cap.position.y=-1.2+.02;hud.add(cap)}
+const P={hop:-9,talk:-9,dance:-9};
+function updatePiu(now){
+ const h=now-P.hop,hop=h<.38?Math.sin(h/.38*Math.PI):0,talk=now-P.talk<1.1,dance=now<P.dance,f=Math.sin(now*3);
+ const land=h>.38&&h<.55?(1-(h-.38)/.17)*.12:0;
+ piu.root.position.y=hop*.42;
+ piu.root.rotation.set(0,.42+Math.sin(now*.6)*.14,dance?Math.sin(now*11)*.2:Math.sin(now*1.1)*.05);
+ piu.body.scale.set(1+f*.015+land,1-f*.02-land+hop*.06,1+f*.015+land);piu.body.position.y=-land*.9;
+ const th=hop?1.5+Math.sin(now*34)*.7:dance?1.25+Math.sin(now*11)*.5:.25+f*.05+(talk?.2+Math.sin(now*17)*.15:0);pose(piu,th,th,0);
+ const bl=(now*.27)%1;eyes(piu,true,bl<.04?.12:hop?1.15:1);
+ piu.beak.scale.y=talk?.8+Math.abs(Math.sin(now*17))*.9:.8;piu.beak.rotation.x=talk?Math.abs(Math.sin(now*17))*.25:0}
+function say(txt,now){const e=$('#say');e.textContent=txt;e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');P.talk=now;G.said=now}
+
+/* ---------- sound: a soft recorder-ish tone and a tiny tweet ---------- */
+let ac;
+function audio(){if(!ac){const A=window.AudioContext||window.webkitAudioContext;if(A)ac=new A()}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(m,d){if(!ac)return;const t=ac.currentTime,f=440*2**((m-69)/12),g=ac.createGain();g.connect(ac.destination);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.03);g.gain.setValueAtTime(.16,t+Math.max(.05,d-.08));g.gain.linearRampToValueAtTime(0,t+d);
+ for(const [type,mul,v] of[['triangle',1,1],['sine',2,.25]]){const o=ac.createOscillator(),og=ac.createGain();o.type=type;o.frequency.value=f*mul;og.gain.value=v;o.connect(og).connect(g);o.start(t);o.stop(t+d+.05)}}
+function chirp(){if(!ac)return;const t=ac.currentTime;for(const dt of[0,.09]){const o=ac.createOscillator(),g=ac.createGain();o.type='sine';
+ o.frequency.setValueAtTime(2300,t+dt);o.frequency.exponentialRampToValueAtTime(3900,t+dt+.06);g.gain.setValueAtTime(.0001,t+dt);g.gain.linearRampToValueAtTime(.045,t+dt+.015);g.gain.linearRampToValueAtTime(.0001,t+dt+.07);
+ o.connect(g).connect(ac.destination);o.start(t+dt);o.stop(t+dt+.08)}}
+
+/* ---------- play ---------- */
+const clock=()=>performance.now()/1000;
+function shoo(now=clock()){
+ const b=birds.get(G.idx);if(!b)return;
+ birds.delete(G.idx);G.idx++;G.combo++;
+ b.t0=now;b.shed=now;b.p0=b.root.position.clone();
+ if(!b.awake){b.bang=new THREE.Sprite(new THREE.SpriteMaterial({map:bangTex,transparent:true,alphaTest:.12}));b.bang.position.set(.2,1.75,.4);b.bang.scale.setScalar(.9);b.root.add(b.bang)}
+ flying.push(b);tone(b.m,b.d*BEAT*.92);P.hop=now;showFing();
+ const c=$('#combo');c.style.visibility=G.combo>=3?'visible':'hidden';c.textContent=T.combo(G.combo);c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');
+ if(G.combo%5===0){say(pick(T.praise),now);P.dance=now+1.2}
+ return b}
+function setAuto(on){G.auto=on;$('#auto').textContent=on?T.stop:T.auto;if(on){audio();G.nextAt=clock()+.7;say(T.autoSay,clock())}else{G.combo=0;$('#combo').style.visibility='hidden'}}
+$('#auto').addEventListener('click',e=>{e.stopPropagation();setAuto(!G.auto)});
+$('#c').addEventListener('pointerdown',()=>{audio();G.lastTap=clock();if(!G.auto)shoo()});
+addEventListener('keydown',e=>{if(e.code==='Space'&&!e.repeat){e.preventDefault();audio();G.lastTap=clock();if(!G.auto)shoo()}});
+const rec=$('#rec');rec.innerHTML=recorderSVG();rec.querySelector('.lbThumb').textContent=T.thumb;rec.querySelector('.lbL').textContent=T.left;rec.querySelector('.lbR').textContent=T.right;
+const showFing=()=>setFing(rec,note(G.idx).m);showFing();
+$('#hint').textContent=T.hint;setAuto(false);let tip=0;say(T.tips[0],clock());
+
+/* ---------- a little depth of field: the bird to play is sharp, the far line and the land behind go soft ---------- */
+const rt=new THREE.WebGLRenderTarget(4,4,{samples:4,depthTexture:new THREE.DepthTexture(4,4)});rt.texture.colorSpace=THREE.SRGBColorSpace;
+// Light enough for a tablet: the canvas itself has no anti-aliasing (the off-screen target does it), and the blur is worked out at half size.
+const half=new THREE.WebGLRenderTarget(2,2,{depthBuffer:false});half.texture.colorSpace=THREE.SRGBColorSpace;
+const COC=`uniform sampler2D tD;uniform float near,far;varying vec2 v;
+ float coc(vec2 uv){float d=texture2D(tD,uv).x,z=2.*near*far/(far+near-(2.*d-1.)*(far-near));return smoothstep(12.,44.,z);}`;
+const VS='varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}';
+const U=()=>({tC:{value:rt.texture},tD:{value:rt.depthTexture},near:{value:camera.near},far:{value:camera.far}});
+const dof=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexShader:VS,uniforms:{...U(),px:{value:new THREE.Vector2()},maxR:{value:4}},
+ fragmentShader:COC+`uniform sampler2D tC;uniform vec2 px;uniform float maxR;
+ void main(){float c=coc(v),w=1.;vec4 s=texture2D(tC,v);
+  if(c>.02)for(int i=0;i<24;i++){float fi=float(i),r=sqrt((fi+.5)/24.),a=fi*2.39996;vec2 uv=v+vec2(cos(a),sin(a))*r*c*maxR*px;
+   float k=clamp(coc(uv)/c,0.,1.);k=k*k+.02;s+=texture2D(tC,uv)*k;w+=k;}   // a sharp bird in front must not smear into the soft land behind it
+  gl_FragColor=vec4(s.rgb/w,1.);
+  #include <colorspace_fragment>
+ }`});
+const mixer=new THREE.ShaderMaterial({depthTest:false,depthWrite:false,vertexShader:VS,uniforms:{...U(),tB:{value:half.texture}},
+ fragmentShader:COC+`uniform sampler2D tC,tB;
+ void main(){gl_FragColor=vec4(mix(texture2D(tC,v),texture2D(tB,v),smoothstep(.02,.3,coc(v))).rgb,1.);
+  #include <colorspace_fragment>
+ }`});
+const quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),dof),post=new THREE.Scene(),postCam=new THREE.OrthographicCamera(-1,1,1,-1,0,1);post.add(quad);
+
+/* ---------- frame ---------- */
+let W=0,H=0,piuPx=220,piuX=0;
+function resize(){W=innerWidth;H=innerHeight;renderer.setSize(W,H,false);camera.aspect=W/H;
+ camera.fov=Math.min(78,Math.max(40,2*Math.atan(Math.tan(Math.PI/6)/camera.aspect)*180/Math.PI));camera.updateProjectionMatrix();
+ piuPx=Math.round(Math.max(130,Math.min(300,Math.min(W,H)*.36)));
+ // the recorder stands on the left: beside Piu on a wide screen, above him on a tall one; the view slides right to make room
+ const wide=W>H,recH=Math.round(wide?H-84:Math.min(H-84-piuPx,W*.24*548/150)),recW=Math.round(recH*150/548);piuX=wide?recW:0;
+ const pr=renderer.getPixelRatio(),st=document.documentElement.style;st.setProperty('--piu',piuPx+'px');st.setProperty('--piux',piuX+'px');st.setProperty('--recw',recW+'px');st.setProperty('--rech',recH+'px');
+ // slide the view so the clef clears the recorder and, on a tall screen, the staff starts below it
+ camera.clearViewOffset();camera.updateProjectionMatrix();camera.updateMatrixWorld();
+ const sx=v=>(v.project(camera).x+1)/2*W, sy=v=>(1-v.project(camera).y)/2*H;
+ const dx=(wide?recW+16:6)-sx(new THREE.Vector3(CLEF_X-CLEF_H*.2,Y0+2*GAP,0)), dy=wide?0:Math.max(0,66+recH+6-sy(new THREE.Vector3(0,Y0+4*GAP+.8,0)));
+ camera.setViewOffset(W,H,-dx,-dy,W,H);
+ rt.setSize(Math.round(W*pr),Math.round(H*pr));half.setSize(Math.round(W*pr/2),Math.round(H*pr/2));dof.uniforms.px.value.set(1/(W*pr),1/(H*pr));dof.uniforms.maxR.value=Math.max(2,H*.0055)*pr}
+addEventListener('resize',resize);resize();
+let last=clock();
+function frame(){
+ const now=clock(),dt=Math.min(.05,now-last);last=now;
+ if(G.auto&&now>=G.nextAt){const b=shoo(now);if(b)G.nextAt=Math.max(now,G.nextAt)+b.d*BEAT}
+ if(!G.auto&&now-G.said>6&&now-G.lastTap>3)say(T.tips[tip=(tip+1)%T.tips.length],now);
+ G.scroll+=(G.idx-G.scroll)*(1-Math.exp(-dt*9));scrollX=G.scroll*SP;
+ while(twangs.length&&now-twangs[0].t>1.6)twangs.shift();
+ for(const s of scenery)s.o.position.x=wrap(s.u-scrollX+s.drift*now,s.min,s.max);
+ updateWires(now);clef.position.y=wireY(2,CLEF_X,now)-.27*GAP;clef.rotation.z=(wireY(2,CLEF_X+.5,now)-wireY(2,CLEF_X-.5,now))*.6;
+ for(let i=G.idx;i<G.idx+AHEAD;i++)if(!birds.has(i))birds.set(i,spawn(i,now));
+ for(const b of birds.values())sitBird(b,now,dt);
+ for(let i=flying.length-1;i>=0;i--)if(!flyBird(flying[i],now)){scene.remove(flying[i].root);flying.splice(i,1)}
+ updateFx(now,dt);
+ const cur=birds.get(G.idx);if(cur){ring.position.copy(cur.root.position);ring.quaternion.copy(camera.quaternion);ringSpin.rotation.z=-now*1.2;ring.scale.setScalar(1+.04*Math.sin(now*6))}
+ sky.position.copy(camera.position);
+ updatePiu(now);
+ // scene, then Piu over it in his corner (he is nearer than anything on the line, so depth sorts him on top), all into the smoothed target
+ const pr=renderer.getPixelRatio();
+ rt.viewport.set(0,0,rt.width,rt.height);renderer.setRenderTarget(rt);renderer.clear();renderer.render(scene,camera);
+ rt.viewport.set(piuX*pr,0,piuPx*pr,piuPx*pr);renderer.setRenderTarget(rt);renderer.render(hud,hudCam);
+ quad.material=dof;renderer.setRenderTarget(half);renderer.render(post,postCam);
+ quad.material=mixer;renderer.setRenderTarget(null);renderer.setViewport(0,0,W,H);renderer.render(post,postCam);
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+window.poc={G,shoo,setAuto,birds,flying,feathers};
+</script>
+</body>
+</html>
